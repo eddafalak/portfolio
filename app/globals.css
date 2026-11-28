@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #111111;
+  --muted: #8a8a8a;
+  --line: #e8e8e8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0d0d0d;
+    --foreground: #f2f2f2;
+    --muted: #8f8f8f;
+    --line: #262626;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  /* "TWK Lausanne" (Weltkern) renders where installed locally; web files need a licence covering this site. */
+  --font-sans: "TWK Lausanne", var(--font-figtree), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  /* Same stack as --font-sans (@theme inline doesn't emit that variable at runtime). */
+  font-family: "TWK Lausanne", var(--font-figtree), system-ui, sans-serif;
+}
+
+/* Hide the native cursor when the custom dot cursor is active. */
+.custom-cursor,
+.custom-cursor * {
+  cursor: none !important;
+}
+
+/* Fade-up on load. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reveal {
+  animation: reveal 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Where supported, items further down fade up as they scroll into view. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+
+/*
+ * Scroll through a tall page screenshot inside a window (see PageShowcase):
+ * two semi-fast scrolls down to two stops (--page-stop-1, --page-stop-2) that only just
+ * touch down (a split second), then one scroll back up to the top. 9.5s loop:
+ * top 0.6s → scroll 2.4s → 0.24s → scroll 2.1s → 0.24s → scroll up 3s → top 0.95s.
+ */
+@keyframes page-scroll {
+  0%,
+  6.25% {
+    transform: translateY(0);
+  }
+  31.25%,
+  33.75% {
+    transform: translateY(var(--page-stop-1));
+  }
+  56.25%,
+  58.75% {
+    transform: translateY(var(--page-stop-2));
+  }
+  90%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.page-scroll {
+  animation: page-scroll 9.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .page-scroll {
+    animation: none;
+  }
+}
