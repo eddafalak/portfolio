@@ -8,7 +8,7 @@ export const site = {
   year: "2026",
   // PLACEHOLDER — replace with your own about text.
   about:
-    "Placeholder about: a few sentences on who you are, what you design and build, and what you care about in your work.",
+    "I'm a designer with a master's degree in strategic management, and a storyteller at heart. I create beautiful, usable interfaces and experiences, with a focus on visual identity.",
 };
 
 /** A device photo with a page design (live, still, or scrolling image) laid onto its screen. */
@@ -260,12 +260,12 @@ export const projects: Project[] = [
     heroScreen: {
       mock: "/work/swede-lips/mock-laptop.jpg",
       mockSize: [2992, 1995],
-      // Screen corners found by fitting lines to the bezel/screen edges in the mock's pixels.
+      // Screen corners: lines fitted to the inner edge of the bezel, scanned in from outside the laptop.
       corners: [
-        [980, 328],
-        [2372, 338],
-        [2365, 1314],
-        [980, 1206],
+        [978, 328],
+        [2349, 338.5],
+        [2342, 1313.3],
+        [980.3, 1206],
       ],
       // MacBook Pro panel: 1440 × 935.
       screenSize: [1440, 935],
