@@ -3,8 +3,6 @@ import Link from "next/link";
 import type { Project } from "@/lib/content";
 import { Palette } from "./Palette";
 import { ScreenMock } from "./ScreenMock";
-import { PHONE_SCREEN, StatusBar, VeiturPhone } from "./veitur/phone";
-import { ScaleToWidth } from "./veitur/ScaleToWidth";
 import { VeiturCardDetail, VeiturCardMain } from "./veitur/VeiturCaseStudy";
 
 function Tile({
@@ -50,92 +48,101 @@ export function ProjectCard({
   flip?: boolean;
 }) {
   const [detailTone, mainTone] = project.tone;
+  // Phones: the two images become a swipeable carousel (main image first, the next one peeking in).
+  // From sm up: the side-by-side row. The detail slot moves right on flipped rows.
+  const detailPos = flip ? "order-2" : "order-2 sm:order-none";
+  // Each slide keeps the shape it has on desktop (main ≈ 3:2, detail 4:5) so the mocks frame the same,
+  // just smaller. Both are the same height: detail width = 85% × 2/3 × 4/5.
+  const slide = "shrink-0 snap-start sm:w-auto";
+  const mainSlide = `${slide} w-[85%] aspect-[3/2] sm:aspect-auto`;
+  const detailSlide = `${slide} w-[45.33%] aspect-[4/5]`;
+  const slideLink = (
+    <Link
+      href={`/work/${project.slug}`}
+      tabIndex={-1}
+      aria-hidden
+      className="absolute inset-0 z-10 sm:hidden"
+    />
+  );
   return (
     // A box with a full-size link laid over it (an iframe can't sit inside a link).
     <div className="group relative">
       <div
-        className={`grid gap-3 sm:gap-5 ${
-          flip ? "grid-cols-[65fr_35fr]" : "grid-cols-[35fr_65fr]"
+        className={`relative z-20 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 sm:z-auto sm:mx-0 sm:grid sm:gap-5 sm:overflow-visible sm:px-0 ${
+          flip ? "sm:grid-cols-[65fr_35fr]" : "sm:grid-cols-[35fr_65fr]"
         }`}
       >
         {project.caseStudy === "veitur" ? (
-          <VeiturCardDetail
-            className={`aspect-[4/5] ${flip ? "order-2" : ""}`}
-          />
-        ) : project.cardPhone && !project.images?.detail ? (
-          // A phone mock (body, status bar, Dynamic Island) with a page screenshot, centred on a colour.
+          <div className={`relative ${detailSlide} ${detailPos}`}>
+            <VeiturCardDetail className="h-full" />
+            {slideLink}
+          </div>
+        ) : project.cardDetailScreen && !project.images?.detail ? (
+          // A device mock with a design on its screen, cropped to fill the narrow slot.
           <div
-            className={`flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[5px] ${flip ? "order-2" : ""}`}
-            style={{ backgroundColor: project.cardPhone.background }}
+            className={`relative overflow-hidden rounded-[5px] ${detailSlide} ${detailPos}`}
+            style={{ backgroundColor: detailTone }}
           >
-            <div className="h-[80%]">
-              <VeiturPhone label={project.cardPhone.label}>
-                <ScaleToWidth designWidth={PHONE_SCREEN.width}>
-                  <div
-                    className="relative overflow-hidden bg-white"
-                    style={{ height: PHONE_SCREEN.height }}
-                  >
-                    <div
-                      className="absolute inset-x-0 bottom-0"
-                      style={{ top: PHONE_SCREEN.status }}
-                    >
-                      <Image
-                        src={project.cardPhone.image}
-                        alt=""
-                        fill
-                        sizes="20vw"
-                        className="object-cover object-top"
-                      />
-                    </div>
-                    <StatusBar />
-                  </div>
-                </ScaleToWidth>
-              </VeiturPhone>
-            </div>
+            <ScreenMock
+              {...project.cardDetailScreen}
+              fit="cover"
+              sizes="(min-width: 640px) 35vw, 45vw"
+              alt=""
+            />
+            {slideLink}
           </div>
         ) : project.palette && !project.images?.detail ? (
-          <Palette
-            colors={project.palette}
-            className={`aspect-[4/5] ${flip ? "order-2" : ""}`}
-          />
+          <div className={`relative ${detailSlide} ${detailPos}`}>
+            <Palette colors={project.palette} className="h-full" />
+            {slideLink}
+          </div>
         ) : (
-          <Tile
-            src={project.images?.detail}
-            color={detailTone}
-            alt=""
-            sizes="35vw"
-            className={`aspect-[4/5] ${flip ? "order-2" : ""}`}
-          />
+          <div className={`relative ${detailSlide} ${detailPos}`}>
+            <Tile
+              src={project.images?.detail}
+              color={detailTone}
+              alt=""
+              sizes="(min-width: 640px) 35vw, 45vw"
+              className="h-full"
+            />
+            {slideLink}
+          </div>
         )}
         {project.caseStudy === "veitur" ? (
-          <VeiturCardMain />
+          <div className={`relative ${mainSlide}`}>
+            <VeiturCardMain />
+            {slideLink}
+          </div>
         ) : project.heroScreen && !project.images?.main ? (
           // Same live device mock as the case-study hero, cropped to fill the slot.
           <div
-            className="relative h-full overflow-hidden rounded-[5px]"
+            className={`relative overflow-hidden rounded-[5px] sm:h-full ${mainSlide}`}
             style={{ backgroundColor: mainTone }}
           >
             <ScreenMock
               {...project.heroScreen}
               fit="cover"
-              sizes="65vw"
+              sizes="(min-width: 640px) 65vw, 85vw"
               alt={project.title}
             />
+            {slideLink}
           </div>
         ) : (
-          <Tile
-            src={project.images?.main}
-            color={mainTone}
-            alt={project.title}
-            sizes="65vw"
-            className="h-full"
-          />
+          <div className={`relative ${mainSlide}`}>
+            <Tile
+              src={project.images?.main}
+              color={mainTone}
+              alt={project.title}
+              sizes="(min-width: 640px) 65vw, 85vw"
+              className="h-full"
+            />
+            {slideLink}
+          </div>
         )}
       </div>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
         <p className="text-[15px] leading-snug">
-          <span className="font-semibold">{project.title}</span>{" "}
-          <span className="text-muted">{project.summary}</span>
+          <span className="font-semibold">{project.title}</span>
         </p>
         <ul className="flex shrink-0 flex-wrap gap-1">
           {project.tags.map((t) => (

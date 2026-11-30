@@ -8,7 +8,11 @@ function inkFor(hex: string): string {
   return lum > 0.4 ? "#000D29" : "#FAF9F7";
 }
 
-/** Brand palette: stacked colour bands, each labelled top-left with its name and hex. */
+/**
+ * Brand palette: stacked colour bands, each labelled top-left with its name and hex.
+ * Text and padding scale with the palette's own width (container units), so a small palette on a phone
+ * looks like a scaled-down copy of the desktop one.
+ */
 export function Palette({
   colors,
   className,
@@ -18,14 +22,14 @@ export function Palette({
 }) {
   return (
     <div
-      className={`reveal flex flex-col overflow-hidden rounded-[5px] ${className}`}
+      className={`reveal @container flex flex-col overflow-hidden rounded-[5px] ${className}`}
       role="img"
       aria-label={`Colour palette: ${colors.map((c) => `${c.name} ${c.hex}`).join(", ")}`}
     >
       {colors.map((c) => (
         <div
           key={c.hex}
-          className="flex min-h-0 items-start justify-between gap-4 p-[4%] text-[clamp(11px,1.2vw,15.4px)] leading-none"
+          className="flex min-h-0 items-start justify-between gap-[3cqw] p-[4cqw] text-[clamp(8px,3.9cqw,15.4px)] leading-none"
           style={{
             backgroundColor: c.hex,
             color: inkFor(c.hex),

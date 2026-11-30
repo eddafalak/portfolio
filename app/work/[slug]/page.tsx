@@ -164,7 +164,7 @@ async function ProjectContent({
               {project.intro}
             </p>
           ) : null}
-          <dl className="mt-10 grid grid-cols-2 gap-x-3 gap-y-6 border-t border-dashed border-foreground/15 pt-6 text-base sm:grid-cols-4 sm:gap-x-5">
+          <dl className="mt-10 grid grid-cols-2 gap-x-3 gap-y-6 border-t border-dashed border-foreground/15 pt-6 text-base sm:flex sm:justify-between sm:gap-x-5">
             {meta.map((m) => (
               <div key={m.label}>
                 <dt className="text-muted">{m.label}</dt>

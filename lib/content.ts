@@ -115,12 +115,53 @@ export type Project = {
   /** A hand-built case study body (replaces the generic hero, overview and images). */
   caseStudy?: "veitur";
   heroScreen?: DeviceScreen;
-  /** Home card's narrow slot: a phone mock showing a page screenshot (390 wide, top-aligned), on a colour. */
-  cardPhone?: {
-    image: string;
-    label: string;
-    background: string;
-  };
+  /** Home card's narrow slot: a device mock with a design on its screen, cropped to fill the slot. */
+  cardDetailScreen?: DeviceScreen;
+};
+
+/** Swede Lips: phone lying on a table, newsletter on screen (case-study pair + home card). */
+const swedePhoneOnTable: DeviceScreen = {
+  // Phone lying on a table by a lamp (Figma "Website 25 v2.0", node 10008:15492; 2400×1600, cropped to a
+  // 1600×1600 square around the phone), showing the newsletter on the mobile homepage (node 820:4118;
+  // its newsletter section 820:4219 exported at 2×). Screen corners: lines fitted to the inner edge of
+  // the bezel, scanned in from outside the phone. The mask is an iPhone 13 screen (390×844 pt, 47pt
+  // corners, the notch as measured in the photo) mapped through the perspective at 2×.
+  mock: "/work/swede-lips/phone-table.jpg",
+  mockSize: [1600, 1600],
+  corners: [
+    [903.1, 302.8],
+    [1374.9, 561.3],
+    [756.1, 1440.5],
+    [246.6, 1152.2],
+  ],
+  screenSize: [390, 844],
+  topRadius: 0,
+  shade: false,
+  mask: "/work/swede-lips/phone-table-screen.mask.png",
+  still: "/work/swede-lips/mobile-newsletter.jpg",
+};
+
+/**
+ * Swede Lips: a front-on rendered iPhone (Figma ideation, node 822:4369, 1062×1416), its navy background
+ * recoloured to #F1F1EF (same light grey as the phone-screens banner) and extended sideways to 1416×1416 so the whole phone
+ * fits a square. On screen: the "Pick your pair" section of swede-lips.vercel.app/build, captured at 393×852
+ * (3×). Screen corners: lines fitted to the bezel's inner edge (scanned outward from the screen); the mask is
+ * an iPhone 15 Pro screen with 45pt corners and the Dynamic Island, both measured in the render.
+ */
+const swedePhoneRender: DeviceScreen = {
+  mock: "/work/swede-lips/phone-render-f1f1ef.jpg",
+  mockSize: [1416, 1416],
+  corners: [
+    [445, 141.2],
+    [969.5, 140.9],
+    [969.5, 1275.6],
+    [445, 1275.3],
+  ],
+  screenSize: [393, 852],
+  topRadius: 0,
+  shade: false,
+  mask: "/work/swede-lips/phone-render-screen.mask.png",
+  still: "/work/swede-lips/mobile-pick-your-pair-4.jpg",
 };
 
 export const projects: Project[] = [
@@ -205,9 +246,12 @@ export const projects: Project[] = [
     title: "Swede Lips",
     client: "Swede Lips",
     role: "Design/developer",
-    // PLACEHOLDER — the year it launched.
-    year: "20XX",
-    summary: "Design/developer",
+    year: "2026",
+    industry: "Beauty",
+    // Draft intro — edit freely.
+    intro:
+      "Online store for Swede Lips, a Nordic lip brand, designed and built to show each shade as it looks worn and to make picking a liner and gloss pair simple.",
+    summary: "",
     tags: ["Design", "Development"],
     body: ["Case study text goes here."],
     tone: ["#2f3a33", "#4d5d52"],
@@ -235,13 +279,10 @@ export const projects: Project[] = [
         stops: [700, 2440],
       },
     },
-    // Home card, narrow slot: the Crystal Birch product page in a phone mock, on the brand's light grey
-    // (the laptop in the wide slot shows the homepage).
-    cardPhone: {
-      image: "/work/swede-lips/phone-product-920.jpg",
-      label: "Swede Lips product page: Crystal Birch, on a phone",
-      background: "#F1F1EF",
-    },
+    // Home card, narrow slot: the same phone on the table, from the full 2400×1600 photo so the 4:5 crop
+    // can centre on the phone with room on both sides (the square crop used on the case study is too tight).
+    // Home card, left slot: the same phone render as in the case study (Pick your pair, on #F1F1EF).
+    cardDetailScreen: swedePhoneRender,
     caseImages: {
       noFull: true,
       // Large banner under the tablet/phone pair: three flat phone screens (20px corners) on the brand's light
@@ -269,8 +310,8 @@ export const projects: Project[] = [
       },
       pairScreens: [
         {
-          // Tablet from above, turned ~26° (Figma ideation 819:2344), with the Crystal Birch product page
-          // (node 757:15231, exported 1321×4096) scrolling on its screen. Top, left and bottom screen edges were line-fitted in
+          // Tablet from above, turned ~26° (Figma ideation 819:2344), showing the "Worn by" section of the
+          // Crystal Birch product page (node 757:15231) as a still. Top, left and bottom screen edges were line-fitted in
           // the mock's pixels; the right edge is off the image, so TR/BR extend the top/bottom edges by the
           // iPad's 1.44 screen aspect.
           mock: "/work/swede-lips/tablet.jpg",
@@ -284,33 +325,11 @@ export const projects: Project[] = [
           screenSize: [1440, 1001],
           topRadius: 0,
           shade: false,
-          scroll: {
-            image: "/work/swede-lips/product-page.jpg",
-            imageSize: [1321, 4096],
-            // Stop 1: the "Feels like" card and portrait; stop 2: the Precision Glide Lip Pen section.
-            stops: [860, 1520],
-          },
+          // Still: the "Worn by" section of the product page (export y 2160–3078, 1321×918 = the screen's
+          // 1.44 aspect).
+          still: "/work/swede-lips/product-page-worn-by.jpg",
         },
-        {
-          // Phone lying on a table by a lamp (Figma "Website 25 v2.0", node 10008:15492; 2400×1600, cropped to a
-          // 1600×1600 square around the phone), showing the newsletter on the mobile homepage (node 820:4118;
-          // its newsletter section 820:4219 exported at 2×). Screen corners: lines fitted to the inner edge of
-          // the bezel, scanned in from outside the phone. The mask is an iPhone 13 screen (390×844 pt, 47pt
-          // corners, the notch as measured in the photo) mapped through the perspective at 2×.
-          mock: "/work/swede-lips/phone-table.jpg",
-          mockSize: [1600, 1600],
-          corners: [
-            [903.1, 302.8],
-            [1374.9, 561.3],
-            [756.1, 1440.5],
-            [246.6, 1152.2],
-          ],
-          screenSize: [390, 844],
-          topRadius: 0,
-          shade: false,
-          mask: "/work/swede-lips/phone-table-screen.mask.png",
-          still: "/work/swede-lips/mobile-newsletter.jpg",
-        },
+        swedePhoneRender,
       ],
     },
   },
