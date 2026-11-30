@@ -13,9 +13,18 @@ export type ScreenMockProps = {
   /** Screen corners in mock px: top-left, top-right, bottom-right, bottom-left. */
   corners: [Point, Point, Point, Point];
   /** Live page shown on the screen (laid out at screenSize, not interactive). */
-  page: string;
+  page?: string;
   /** Still of that page at screenSize: shown while it loads and for reduced motion. */
-  still: string;
+  still?: string;
+  /**
+   * A tall page design (instead of a live page) that scrolls slowly on the screen:
+   * down to two stops (image y in px at the top of the screen), then back up.
+   */
+  scroll?: {
+    image: string;
+    imageSize: [number, number];
+    stops: [number, number];
+  };
   /** Browser viewport the page is laid out at; match the display's aspect so it isn't stretched. */
   screenSize?: [number, number];
   /** Radius of the display's top corners, in screenSize px. */
@@ -23,13 +32,22 @@ export type ScreenMockProps = {
   /** Darken the screen slightly to sit in a dim photo. */
   shade?: boolean;
   /**
+   * Optional alpha mask (same size as the mock) of exactly where the screen is: the design shows only there,
+   * so fingers, a camera cut-out or rounded corners in the photo stay on top of it.
+   */
+  mask?: string;
+  /**
    * "aspect" (default): the box takes the mock's own proportions.
    * "cover": the box is sized by its parent (e.g. a card slot) and the mock is cropped to fill it;
    * the screen mapping follows the crop.
    */
   fit?: "aspect" | "cover";
+  /** With fit "cover": which part of the mock to keep, as [x, y] fractions (like object-position). */
+  coverPosition?: [number, number];
   /** Sizes hint for the mock image. */
   sizes?: string;
+  /** Load the mock eagerly (above the fold, e.g. a hero). */
+  priority?: boolean;
   alt: string;
   className?: string;
 };
@@ -95,11 +113,15 @@ export function ScreenMock({
   corners,
   page,
   still,
+  scroll,
   screenSize = DEFAULT_SCREEN,
   topRadius = 14,
   shade = true,
+  mask,
   fit = "aspect",
+  coverPosition = [0.5, 0.5],
   sizes = "100vw",
+  priority = false,
   alt,
   className = "",
 }: ScreenMockProps) {
@@ -107,6 +129,9 @@ export function ScreenMock({
   const [transform, setTransform] = useState<string | null>(null);
   const [reduced, setReduced] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [mockLoaded, setMockLoaded] = useState(false);
+  // Photo and screen appear together: never the photo's own screen, never a floating design.
+  const ready = transform !== null && mockLoaded;
 
   useEffect(() => {
     setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -127,8 +152,9 @@ export function ScreenMock({
         fit === "cover"
           ? Math.max(W / mockSize[0], H / mockSize[1])
           : W / mockSize[0];
-      const ox = fit === "cover" ? (W - mockSize[0] * k) / 2 : 0;
-      const oy = fit === "cover" ? (H - mockSize[1] * k) / 2 : 0;
+      // Same maths as object-position: the leftover space split by coverPosition.
+      const ox = fit === "cover" ? (W - mockSize[0] * k) * coverPosition[0] : 0;
+      const oy = fit === "cover" ? (H - mockSize[1] * k) * coverPosition[1] : 0;
       setTransform(
         matrix3d(
           screenSize,
@@ -140,7 +166,8 @@ export function ScreenMock({
     const ro = new ResizeObserver(update);
     ro.observe(box);
     return () => ro.disconnect();
-  }, [corners, mockSize, screenSize, fit]);
+    // Depends on the two numbers, not the (fresh-per-render default) array.
+  }, [corners, mockSize, screenSize, fit, coverPosition[0], coverPosition[1]]);
 
   return (
     <div
@@ -152,43 +179,89 @@ export function ScreenMock({
           : undefined
       }
     >
-      <Image src={mock} alt={alt} fill sizes={sizes} className="object-cover" />
-      {transform ? (
+      {/* Hidden until the screen layer is placed, so the mock's own screen never flashes. */}
+      <Image
+        src={mock}
+        alt={alt}
+        fill
+        sizes={sizes}
+        priority={priority}
+        onLoad={() => setMockLoaded(true)}
+        className={`object-cover transition-opacity duration-300 ${ready ? "opacity-100" : "opacity-0"}`}
+        style={{
+          objectPosition: `${coverPosition[0] * 100}% ${coverPosition[1] * 100}%`,
+        }}
+      />
+      {ready ? (
+        // Wrapper covers the box exactly like the mock image, so a mask lines up with the photo.
         <div
           aria-hidden
-          className="absolute top-0 left-0 overflow-hidden bg-black"
-          style={{
-            width: screenSize[0],
-            height: screenSize[1],
-            borderTopLeftRadius: topRadius,
-            borderTopRightRadius: topRadius,
-            transformOrigin: "0 0",
-            transform,
-          }}
+          className="pointer-events-none absolute inset-0"
+          style={
+            mask
+              ? {
+                  maskImage: `url(${mask})`,
+                  WebkitMaskImage: `url(${mask})`,
+                  maskSize: fit === "cover" ? "cover" : "100% 100%",
+                  WebkitMaskSize: fit === "cover" ? "cover" : "100% 100%",
+                  maskPosition: `${coverPosition[0] * 100}% ${coverPosition[1] * 100}%`,
+                  WebkitMaskPosition: `${coverPosition[0] * 100}% ${coverPosition[1] * 100}%`,
+                  maskRepeat: "no-repeat",
+                  WebkitMaskRepeat: "no-repeat",
+                }
+              : undefined
+          }
         >
-          {/* Still first: visible while the page loads, and the only layer for reduced motion. */}
-          {/* biome-ignore lint/performance/noImgElement: plain still inside a CSS-warped layer */}
-          <img
-            src={still}
-            alt=""
-            className="absolute inset-0 size-full object-cover"
-          />
-          {reduced ? null : (
-            <iframe
-              src={page}
-              title={alt}
-              tabIndex={-1}
-              loading="lazy"
-              scrolling="no"
-              sandbox="allow-scripts allow-same-origin"
-              onLoad={() => setLoaded(true)}
-              className={`pointer-events-none absolute inset-0 size-full border-0 transition-opacity duration-700 ${loaded ? "opacity-100" : "opacity-0"}`}
-            />
-          )}
-          {shade ? (
-            // Soft shading so the screen sits in a dim scene.
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-black/0 via-black/5 to-black/25" />
-          ) : null}
+          <div
+            className="absolute top-0 left-0 overflow-hidden bg-black"
+            style={{
+              width: screenSize[0],
+              height: screenSize[1],
+              borderTopLeftRadius: topRadius,
+              borderTopRightRadius: topRadius,
+              transformOrigin: "0 0",
+              transform,
+            }}
+          >
+            {scroll ? (
+              // The design at the screen's width; page-scroll moves it between the stops (still for reduced motion).
+              // biome-ignore lint/performance/noImgElement: plain image inside a CSS-warped layer
+              <img
+                src={scroll.image}
+                alt=""
+                className="page-scroll absolute top-0 left-0 block h-auto w-full max-w-none"
+                style={{
+                  ["--page-stop-1" as string]: `${(-scroll.stops[0] / scroll.imageSize[1]) * 100}%`,
+                  ["--page-stop-2" as string]: `${(-scroll.stops[1] / scroll.imageSize[1]) * 100}%`,
+                }}
+              />
+            ) : null}
+            {/* Still first: visible while the page loads, and the only layer for reduced motion. */}
+            {still ? (
+              // biome-ignore lint/performance/noImgElement: plain still inside a CSS-warped layer
+              <img
+                src={still}
+                alt=""
+                className="absolute inset-0 size-full object-cover"
+              />
+            ) : null}
+            {reduced || !page ? null : (
+              <iframe
+                src={page}
+                title={alt}
+                tabIndex={-1}
+                loading="lazy"
+                scrolling="no"
+                sandbox="allow-scripts allow-same-origin"
+                onLoad={() => setLoaded(true)}
+                className={`pointer-events-none absolute inset-0 size-full border-0 transition-opacity duration-700 ${loaded ? "opacity-100" : "opacity-0"}`}
+              />
+            )}
+            {shade ? (
+              // Soft shading so the screen sits in a dim scene.
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-black/0 via-black/5 to-black/25" />
+            ) : null}
+          </div>
         </div>
       ) : null}
     </div>

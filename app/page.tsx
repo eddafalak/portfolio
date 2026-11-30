@@ -5,10 +5,9 @@ import { ProjectCard } from "./components/ProjectCard";
 export default function Home() {
   return (
     <>
-      {/* Portrait in the open space under the header, on the wide column (under the tagline), just above the line.
-          26.9% of the wide column = the same size as half the narrow column. */}
+      {/* Portrait on the narrow (left) column, greeting on the wide one, just above the line. */}
       <div className="grid gap-3 pt-24 pb-8 sm:grid-cols-[35fr_65fr] sm:gap-5 sm:pt-40">
-        <div className="reveal relative aspect-square w-[45%] overflow-hidden rounded-[5px] sm:col-start-2 sm:w-[26.9%]">
+        <div className="reveal relative aspect-square w-[45%] overflow-hidden rounded-[5px] sm:w-1/2">
           <Image
             src="/portrait.jpg"
             alt={`Portrait of ${site.name}`}
@@ -18,6 +17,11 @@ export default function Home() {
             className="object-cover"
           />
         </div>
+        {/* Greeting on the wide column (under "Creator/UI/UX/developer"), level with the portrait's bottom.
+            Steps like juliarunolfs.com, about 15% larger: 64px on phones, 80px from 810px wide, 115px from 1200px. */}
+        <h1 className="reveal self-end text-[64px] leading-[1.2] font-semibold tracking-[-0.03em] min-[810px]:text-[80px] min-[1200px]:text-[115px]">
+          Hi! I&rsquo;m Edda.
+        </h1>
       </div>
 
       {/* About: label on the narrow column, text on the wide one (same 35/65 columns as the header and project rows). */}

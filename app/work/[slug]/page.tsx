@@ -4,7 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Palette } from "@/app/components/Palette";
+import { PhoneScreens } from "@/app/components/PhoneScreens";
 import { ScreenMock } from "@/app/components/ScreenMock";
+import { VeiturCaseStudy } from "@/app/components/veitur/VeiturCaseStudy";
 import { projects } from "@/lib/content";
 
 export function generateStaticParams() {
@@ -88,6 +90,7 @@ function Shot({
   className,
   sizes,
   aspect,
+  position,
 }: {
   src?: string;
   color: string;
@@ -96,6 +99,8 @@ function Shot({
   sizes: string;
   /** Optional [width, height] to size the slot to an image's own proportions. */
   aspect?: [number, number];
+  /** Optional object-position for the crop, e.g. "50% 35%". */
+  position?: string;
 }) {
   return (
     <div
@@ -112,6 +117,7 @@ function Shot({
           fill
           sizes={sizes}
           className="object-cover"
+          style={position ? { objectPosition: position } : undefined}
         />
       ) : null}
     </div>
@@ -179,65 +185,111 @@ async function ProjectContent({
         </div>
       </header>
 
-      {/* Hero: device mock with a live page on screen, or a plain image slot */}
-      {project.heroScreen ? (
-        <ScreenMock
-          {...project.heroScreen}
-          alt={project.title}
-          className="reveal mt-12 rounded-[5px]"
-        />
+      {project.caseStudy === "veitur" ? (
+        <VeiturCaseStudy />
       ) : (
-        <Shot
-          src={imgs?.hero}
-          color={dark}
-          alt={project.title}
-          sizes="100vw"
-          aspect={imgs?.heroSize}
-          className={`mt-12 ${imgs?.heroSize ? "" : "aspect-[16/10]"}`}
-        />
-      )}
+        <>
+          {/* Hero: device mock with a live page on screen, or a plain image slot */}
+          {project.heroScreen ? (
+            <ScreenMock
+              {...project.heroScreen}
+              priority
+              alt={project.title}
+              className="reveal mt-12 rounded-[5px]"
+            />
+          ) : (
+            <Shot
+              src={imgs?.hero}
+              color={dark}
+              alt={project.title}
+              sizes="100vw"
+              aspect={imgs?.heroSize}
+              className={`mt-12 ${imgs?.heroSize ? "" : "aspect-[16/10]"}`}
+            />
+          )}
 
-      {/* Page splits into two equal halves: small labels on the left, text on the right. */}
-      <section className="mt-16 grid gap-3 sm:grid-cols-2 sm:gap-5">
-        <h2 className="text-[12px] font-medium text-muted">Overview</h2>
-        <div className="space-y-4 text-base leading-[1.6]">
-          {project.body.map((para) => (
-            <p key={para}>{para}</p>
-          ))}
-        </div>
-      </section>
+          {/* Page splits into two equal halves: small labels on the left, text on the right. */}
+          <section className="mt-16 grid gap-3 sm:grid-cols-2 sm:gap-5">
+            <h2 className="text-[12px] font-medium text-muted">Overview</h2>
+            <div className="space-y-4 text-base leading-[1.6]">
+              {project.body.map((para) => (
+                <p key={para}>{para}</p>
+              ))}
+            </div>
+          </section>
 
-      {/* Image sequence */}
-      <div className="mt-16 grid gap-3 sm:grid-cols-2 sm:gap-5">
-        {project.palette ? (
-          <Palette colors={project.palette} className="aspect-[1/1]" />
-        ) : (
-          <Shot
-            src={imgs?.pair?.[0]}
-            color={imgs?.pairColors?.[0] ?? light}
-            alt=""
-            sizes="(min-width: 640px) 50vw, 100vw"
-            className="aspect-[1/1]"
-          />
-        )}
-        <Shot
-          src={imgs?.pair?.[1]}
-          color={imgs?.pairColors?.[1] ?? dark}
-          alt=""
-          sizes="(min-width: 640px) 50vw, 100vw"
-          className="aspect-[1/1]"
-        />
-      </div>
-      {project.pageShowcase ? (
-        <PageShowcase {...project.pageShowcase} className="mt-3 sm:mt-5" />
-      ) : (
-        <Shot
-          src={imgs?.full}
-          color={light}
-          alt=""
-          sizes="100vw"
-          className="mt-3 aspect-[6/5] sm:mt-5"
-        />
+          {/* Image sequence */}
+          <div className="mt-16 grid gap-3 sm:grid-cols-2 sm:gap-5">
+            {[0, 1].map((i) => {
+              const screen = imgs?.pairScreens?.[i];
+              if (screen) {
+                return (
+                  <div
+                    key={i}
+                    className="reveal relative aspect-[1/1] overflow-hidden rounded-[5px]"
+                  >
+                    <ScreenMock
+                      {...screen}
+                      fit="cover"
+                      sizes="(min-width: 640px) 50vw, 100vw"
+                      alt=""
+                    />
+                  </div>
+                );
+              }
+              if (i === 0 && project.palette) {
+                return (
+                  <Palette
+                    key={i}
+                    colors={project.palette}
+                    className="aspect-[1/1]"
+                  />
+                );
+              }
+              return (
+                <Shot
+                  key={i}
+                  src={imgs?.pair?.[i]}
+                  color={imgs?.pairColors?.[i] ?? (i === 0 ? light : dark)}
+                  position={imgs?.pairPositions?.[i]}
+                  alt=""
+                  sizes="(min-width: 640px) 50vw, 100vw"
+                  className="aspect-[1/1]"
+                />
+              );
+            })}
+          </div>
+          {/* Optional full-width banner under the pair. */}
+          {imgs?.banner?.phones ? (
+            <PhoneScreens
+              screens={imgs.banner.phones}
+              screenSize={imgs.banner.phoneSize}
+              radius={imgs.banner.phoneRadius}
+              background={imgs.banner.color ?? light}
+              className="mt-3 sm:mt-5"
+            />
+          ) : imgs?.banner ? (
+            <Shot
+              src={imgs.banner.image}
+              color={imgs.banner.color ?? dark}
+              alt=""
+              sizes="100vw"
+              aspect={imgs.banner.size}
+              className={`mt-3 sm:mt-5 ${imgs.banner.size ? "" : "aspect-[16/9]"}`}
+            />
+          ) : null}
+          {project.pageShowcase ? (
+            <PageShowcase {...project.pageShowcase} className="mt-3 sm:mt-5" />
+          ) : imgs?.noFull ? null : (
+            <Shot
+              src={imgs?.full}
+              color={light}
+              alt=""
+              sizes="100vw"
+              className="mt-3 aspect-[6/5] sm:mt-5"
+            />
+          )}
+        </>
       )}
 
       {/* Next project */}

@@ -11,6 +11,38 @@ export const site = {
     "Placeholder about: a few sentences on who you are, what you design and build, and what you care about in your work.",
 };
 
+/** A device photo with a page design (live, still, or scrolling image) laid onto its screen. */
+export type DeviceScreen = {
+  mock: string;
+  mockSize: [number, number];
+  /** Screen corners in mock px: top-left, top-right, bottom-right, bottom-left. */
+  corners: [
+    [number, number],
+    [number, number],
+    [number, number],
+    [number, number],
+  ];
+  /** Live page shown on the screen, and a still of it at screenSize. */
+  page?: string;
+  still?: string;
+  /** Or: a tall page design that scrolls on the screen between two stops (image y in px). */
+  scroll?: {
+    image: string;
+    imageSize: [number, number];
+    stops: [number, number];
+  };
+  /** Browser viewport the page is laid out at (match the display's aspect). */
+  screenSize?: [number, number];
+  /** Radius of the display's top corners, in screenSize px. */
+  topRadius?: number;
+  /** Darken the screen slightly to sit in a dim photo. */
+  shade?: boolean;
+  /** Alpha mask (same size as the mock) of exactly where the screen is, so fingers etc. stay on top. */
+  mask?: string;
+  /** In a cropped (cover) slot: which part of the mock to keep, as [x, y] fractions. */
+  coverPosition?: [number, number];
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -40,7 +72,28 @@ export type Project = {
     pair?: [string | undefined, string | undefined];
     /** Fill colours for the pair's slots while they have no image. */
     pairColors?: [string | undefined, string | undefined];
+    /** Crop position (CSS object-position) for each image in the pair, e.g. "50% 35%". */
+    pairPositions?: [string | undefined, string | undefined];
+    /** A device mock per pair slot, with a design laid onto its screen (replaces that slot's image). */
+    pairScreens?: [DeviceScreen | undefined, DeviceScreen | undefined];
+    /**
+     * Full-width banner under the pair: an image (with its natural size, to keep its proportions),
+     * or just a colour tile (16:9) while it is still empty.
+     */
+    banner?: {
+      image?: string;
+      size?: [number, number];
+      color?: string;
+      /** Flat phone screens side by side: phone-size screenshots of the site's pages (replaces the image). */
+      phones?: { image: string; label: string }[];
+      /** The screenshots' size in points (default 390×844). */
+      phoneSize?: [number, number];
+      /** Screen corner radius in px (default 20). */
+      phoneRadius?: number;
+    };
     full?: string;
+    /** Leave out the full-width block at the bottom. */
+    noFull?: boolean;
   };
   /** Optional hero: a device mock with a live page laid onto its screen (replaces caseImages.hero). */
   /**
@@ -59,25 +112,14 @@ export type Project = {
     stops?: [number, number];
     alt: string;
   };
-  heroScreen?: {
-    mock: string;
-    mockSize: [number, number];
-    /** Screen corners in mock px: top-left, top-right, bottom-right, bottom-left. */
-    corners: [
-      [number, number],
-      [number, number],
-      [number, number],
-      [number, number],
-    ];
-    /** Page shown on the screen, and a still of it at screenSize. */
-    page: string;
-    still: string;
-    /** Browser viewport the page is laid out at (match the display's aspect). */
-    screenSize?: [number, number];
-    /** Radius of the display's top corners, in screenSize px. */
-    topRadius?: number;
-    /** Darken the screen slightly to sit in a dim photo. */
-    shade?: boolean;
+  /** A hand-built case study body (replaces the generic hero, overview and images). */
+  caseStudy?: "veitur";
+  heroScreen?: DeviceScreen;
+  /** Home card's narrow slot: a phone mock showing a page screenshot (390 wide, top-aligned), on a colour. */
+  cardPhone?: {
+    image: string;
+    label: string;
+    background: string;
   };
 };
 
@@ -142,6 +184,23 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: "veitur",
+    title: "Veitur",
+    client: "Veitur",
+    role: "Design",
+    year: "2024–2025",
+    industry: "Utilities",
+    url: "https://www.veitur.is",
+    summary: "Rebuilding Veitur's application flow",
+    tags: ["UX/UI Design", "Design System"],
+    intro:
+      "Veitur is Iceland's largest utility company, providing hot water, electricity, cold water, and sewage to more than half the country. They serve the capital region along with towns and rural areas across South and West Iceland, and have been doing so for 85 years.",
+    body: [],
+    tone: ["#c9d2d6", "#9fb0b8"],
+    // Built at Gangverk (gangverk.com/work/veitur); sections in app/components/veitur.
+    caseStudy: "veitur",
+  },
+  {
     slug: "swede-lips",
     title: "Swede Lips",
     client: "Swede Lips",
@@ -152,18 +211,108 @@ export const projects: Project[] = [
     tags: ["Design", "Development"],
     body: ["Case study text goes here."],
     tone: ["#2f3a33", "#4d5d52"],
-  },
-  {
-    slug: "veitur",
-    title: "Veitur",
-    client: "Veitur",
-    role: "Design",
-    // PLACEHOLDER — the year it launched.
-    year: "20XX",
-    summary: "Design",
-    tags: ["Design"],
-    body: ["Case study text goes here."],
-    tone: ["#c9d2d6", "#9fb0b8"],
+    // Hero: MacBook at an angle on a grey shelf (Figma "Website 25 v2.0", node 9981:23749), with the
+    // Swede Lips homepage design (node 819:2071, exported 1153×4096) scrolling on its screen.
+    heroScreen: {
+      mock: "/work/swede-lips/mock-laptop.jpg",
+      mockSize: [2992, 1995],
+      // Screen corners found by fitting lines to the bezel/screen edges in the mock's pixels.
+      corners: [
+        [980, 328],
+        [2372, 338],
+        [2365, 1314],
+        [980, 1206],
+      ],
+      // MacBook Pro panel: 1440 × 935.
+      screenSize: [1440, 935],
+      topRadius: 12,
+      shade: false,
+      scroll: {
+        image: "/work/swede-lips/homepage.jpg",
+        imageSize: [1153, 4096],
+        // Stop 1: the Lip wardrobe row; stop 2: the newsletter ("A little Swede in your inbox",
+        // y 2667–2967 in the export) centred on the screen.
+        stops: [700, 2440],
+      },
+    },
+    // Home card, narrow slot: the Crystal Birch product page in a phone mock, on the brand's light grey
+    // (the laptop in the wide slot shows the homepage).
+    cardPhone: {
+      image: "/work/swede-lips/phone-product-920.jpg",
+      label: "Swede Lips product page: Crystal Birch, on a phone",
+      background: "#F1F1EF",
+    },
+    caseImages: {
+      noFull: true,
+      // Large banner under the tablet/phone pair: three flat phone screens (20px corners) on the brand's light
+      // grey: the live site's front page, Crystal Birch product page and about page (swede-lips.vercel.app),
+      // captured 390×920 at 3× with the welcome pop-up skipped (front and about laid out at the iPhone's
+      // 844 height, the product page at 920 so its sticky bar sits at the bottom).
+      banner: {
+        color: "#F1F1EF",
+        phoneSize: [390, 920],
+        phoneRadius: 20,
+        phones: [
+          {
+            image: "/work/swede-lips/phone-front-920.jpg",
+            label: "Swede Lips front page",
+          },
+          {
+            image: "/work/swede-lips/phone-product-920.jpg",
+            label: "Swede Lips product page: Crystal Birch",
+          },
+          {
+            image: "/work/swede-lips/phone-about-920.jpg",
+            label: "Swede Lips about page",
+          },
+        ],
+      },
+      pairScreens: [
+        {
+          // Tablet from above, turned ~26° (Figma ideation 819:2344), with the Crystal Birch product page
+          // (node 757:15231, exported 1321×4096) scrolling on its screen. Top, left and bottom screen edges were line-fitted in
+          // the mock's pixels; the right edge is off the image, so TR/BR extend the top/bottom edges by the
+          // iPad's 1.44 screen aspect.
+          mock: "/work/swede-lips/tablet.jpg",
+          mockSize: [1080, 1350],
+          corners: [
+            [409, 132],
+            [1414, 617],
+            [1080, 1312],
+            [73, 831],
+          ],
+          screenSize: [1440, 1001],
+          topRadius: 0,
+          shade: false,
+          scroll: {
+            image: "/work/swede-lips/product-page.jpg",
+            imageSize: [1321, 4096],
+            // Stop 1: the "Feels like" card and portrait; stop 2: the Precision Glide Lip Pen section.
+            stops: [860, 1520],
+          },
+        },
+        {
+          // Phone lying on a table by a lamp (Figma "Website 25 v2.0", node 10008:15492; 2400×1600, cropped to a
+          // 1600×1600 square around the phone), showing the newsletter on the mobile homepage (node 820:4118;
+          // its newsletter section 820:4219 exported at 2×). Screen corners: lines fitted to the inner edge of
+          // the bezel, scanned in from outside the phone. The mask is an iPhone 13 screen (390×844 pt, 47pt
+          // corners, the notch as measured in the photo) mapped through the perspective at 2×.
+          mock: "/work/swede-lips/phone-table.jpg",
+          mockSize: [1600, 1600],
+          corners: [
+            [903.1, 302.8],
+            [1374.9, 561.3],
+            [756.1, 1440.5],
+            [246.6, 1152.2],
+          ],
+          screenSize: [390, 844],
+          topRadius: 0,
+          shade: false,
+          mask: "/work/swede-lips/phone-table-screen.mask.png",
+          still: "/work/swede-lips/mobile-newsletter.jpg",
+        },
+      ],
+    },
   },
   {
     slug: "gangverk",

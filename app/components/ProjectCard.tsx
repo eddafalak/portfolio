@@ -3,6 +3,9 @@ import Link from "next/link";
 import type { Project } from "@/lib/content";
 import { Palette } from "./Palette";
 import { ScreenMock } from "./ScreenMock";
+import { PHONE_SCREEN, StatusBar, VeiturPhone } from "./veitur/phone";
+import { ScaleToWidth } from "./veitur/ScaleToWidth";
+import { VeiturCardDetail, VeiturCardMain } from "./veitur/VeiturCaseStudy";
 
 function Tile({
   src,
@@ -55,7 +58,42 @@ export function ProjectCard({
           flip ? "grid-cols-[65fr_35fr]" : "grid-cols-[35fr_65fr]"
         }`}
       >
-        {project.palette && !project.images?.detail ? (
+        {project.caseStudy === "veitur" ? (
+          <VeiturCardDetail
+            className={`aspect-[4/5] ${flip ? "order-2" : ""}`}
+          />
+        ) : project.cardPhone && !project.images?.detail ? (
+          // A phone mock (body, status bar, Dynamic Island) with a page screenshot, centred on a colour.
+          <div
+            className={`flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[5px] ${flip ? "order-2" : ""}`}
+            style={{ backgroundColor: project.cardPhone.background }}
+          >
+            <div className="h-[80%]">
+              <VeiturPhone label={project.cardPhone.label}>
+                <ScaleToWidth designWidth={PHONE_SCREEN.width}>
+                  <div
+                    className="relative overflow-hidden bg-white"
+                    style={{ height: PHONE_SCREEN.height }}
+                  >
+                    <div
+                      className="absolute inset-x-0 bottom-0"
+                      style={{ top: PHONE_SCREEN.status }}
+                    >
+                      <Image
+                        src={project.cardPhone.image}
+                        alt=""
+                        fill
+                        sizes="20vw"
+                        className="object-cover object-top"
+                      />
+                    </div>
+                    <StatusBar />
+                  </div>
+                </ScaleToWidth>
+              </VeiturPhone>
+            </div>
+          </div>
+        ) : project.palette && !project.images?.detail ? (
           <Palette
             colors={project.palette}
             className={`aspect-[4/5] ${flip ? "order-2" : ""}`}
@@ -69,7 +107,9 @@ export function ProjectCard({
             className={`aspect-[4/5] ${flip ? "order-2" : ""}`}
           />
         )}
-        {project.heroScreen && !project.images?.main ? (
+        {project.caseStudy === "veitur" ? (
+          <VeiturCardMain />
+        ) : project.heroScreen && !project.images?.main ? (
           // Same live device mock as the case-study hero, cropped to fill the slot.
           <div
             className="relative h-full overflow-hidden rounded-[5px]"
