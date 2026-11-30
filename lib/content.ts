@@ -8,7 +8,7 @@ export const site = {
   year: "2026",
   // PLACEHOLDER — replace with your own about text.
   about:
-    "I'm a designer with a master's degree in strategic management, and a storyteller at heart. I create beautiful, usable interfaces and experiences, with a focus on visual identity.",
+    "I'm a creative designer with a master's degree in strategic management, and a storyteller at heart. I create beautiful, usable interfaces and experiences, with a focus on visual identity.",
 };
 
 /** A device photo with a page design (live, still, or scrolling image) laid onto its screen. */
