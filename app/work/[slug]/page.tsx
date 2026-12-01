@@ -70,6 +70,7 @@ function PageShowcase({
             width={imageSize[0]}
             height={imageSize[1]}
             sizes="(min-width: 640px) 86vw, 100vw"
+            quality={95}
             className="page-scroll block h-auto w-full group-hover:[animation-play-state:paused]"
             style={{
               ["--page-stop-1" as string]: s1,
@@ -91,6 +92,7 @@ function Shot({
   sizes,
   aspect,
   position,
+  quality,
 }: {
   src?: string;
   color: string;
@@ -101,6 +103,8 @@ function Shot({
   aspect?: [number, number];
   /** Optional object-position for the crop, e.g. "50% 35%". */
   position?: string;
+  /** Image quality (75 default; 95 for screens with small text). */
+  quality?: 75 | 95;
 }) {
   return (
     <div
@@ -116,6 +120,7 @@ function Shot({
           alt={alt}
           fill
           sizes={sizes}
+          quality={quality}
           className="object-cover"
           style={position ? { objectPosition: position } : undefined}
         />
@@ -204,6 +209,7 @@ async function ProjectContent({
               alt={project.title}
               sizes="100vw"
               aspect={imgs?.heroSize}
+              quality={95}
               className={`mt-12 ${imgs?.heroSize ? "" : "aspect-[16/10]"}`}
             />
           )}
@@ -242,6 +248,7 @@ async function ProjectContent({
                   <Palette
                     key={i}
                     colors={project.palette}
+                    layout={project.paletteLayout}
                     className="aspect-[1/1]"
                   />
                 );
@@ -252,6 +259,7 @@ async function ProjectContent({
                   src={imgs?.pair?.[i]}
                   color={imgs?.pairColors?.[i] ?? (i === 0 ? light : dark)}
                   position={imgs?.pairPositions?.[i]}
+                  quality={95}
                   alt=""
                   sizes="(min-width: 640px) 50vw, 100vw"
                   className="aspect-[1/1]"
@@ -260,7 +268,14 @@ async function ProjectContent({
             })}
           </div>
           {/* Optional full-width banner under the pair. */}
-          {imgs?.banner?.phones ? (
+          {imgs?.bannerScreen ? (
+            <ScreenMock
+              {...imgs.bannerScreen}
+              sizes="100vw"
+              alt=""
+              className="reveal mt-3 overflow-hidden rounded-[5px] sm:mt-5"
+            />
+          ) : imgs?.banner?.phones ? (
             <PhoneScreens
               screens={imgs.banner.phones}
               screenSize={imgs.banner.phoneSize}

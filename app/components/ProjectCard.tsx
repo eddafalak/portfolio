@@ -29,6 +29,7 @@ function Tile({
           alt={alt}
           fill
           sizes={sizes}
+          quality={95}
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         />
       ) : null}

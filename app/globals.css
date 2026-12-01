@@ -96,6 +96,29 @@ body {
   will-change: transform;
 }
 
+/* Glide: a split-second stop at the first stop, a slow scroll on to the second, then straight back up. */
+@keyframes page-scroll-glide {
+  0%,
+  6% {
+    transform: translateY(0);
+  }
+  26%,
+  28% {
+    transform: translateY(var(--page-stop-1));
+  }
+  62% {
+    transform: translateY(var(--page-stop-2));
+  }
+  92%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.page-scroll-glide {
+  animation: page-scroll-glide 12s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .page-scroll {

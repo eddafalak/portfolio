@@ -14,6 +14,10 @@ export type ScreenMockProps = {
   corners: [Point, Point, Point, Point];
   /** Live page shown on the screen (laid out at screenSize, not interactive). */
   page?: string;
+  /** Pixels (in screen points) to shift the live page up, e.g. to hide its fixed nav bar. */
+  pageOffsetTop?: number;
+  /** Covers the top of the live page with a plain strip (height in points, colour), e.g. its fixed nav. */
+  pageCover?: { height: number; color: string };
   /** Still of that page at screenSize: shown while it loads and for reduced motion. */
   still?: string;
   /**
@@ -24,6 +28,8 @@ export type ScreenMockProps = {
     image: string;
     imageSize: [number, number];
     stops: [number, number];
+    /** Split-second stop at the first stop, slow scroll on to the second, then straight back up. */
+    glide?: boolean;
   };
   /** Browser viewport the page is laid out at; match the display's aspect so it isn't stretched. */
   screenSize?: [number, number];
@@ -112,6 +118,8 @@ export function ScreenMock({
   mockSize,
   corners,
   page,
+  pageOffsetTop = 0,
+  pageCover,
   still,
   scroll,
   screenSize = DEFAULT_SCREEN,
@@ -229,7 +237,7 @@ export function ScreenMock({
               <img
                 src={scroll.image}
                 alt=""
-                className="page-scroll absolute top-0 left-0 block h-auto w-full max-w-none"
+                className={`page-scroll absolute top-0 left-0 block h-auto w-full max-w-none ${scroll.glide ? "page-scroll-glide" : ""}`}
                 style={{
                   ["--page-stop-1" as string]: `${(-scroll.stops[0] / scroll.imageSize[1]) * 100}%`,
                   ["--page-stop-2" as string]: `${(-scroll.stops[1] / scroll.imageSize[1]) * 100}%`,
@@ -254,9 +262,27 @@ export function ScreenMock({
                 scrolling="no"
                 sandbox="allow-scripts allow-same-origin"
                 onLoad={() => setLoaded(true)}
+                // Taller by the offset and moved up by it, so the page's top strip sits above the screen.
+                style={
+                  pageOffsetTop
+                    ? {
+                        top: -pageOffsetTop,
+                        height: `calc(100% + ${pageOffsetTop}px)`,
+                      }
+                    : undefined
+                }
                 className={`pointer-events-none absolute inset-0 size-full border-0 transition-opacity duration-700 ${loaded ? "opacity-100" : "opacity-0"}`}
               />
             )}
+            {page && !reduced && pageCover ? (
+              <div
+                className="pointer-events-none absolute top-0 right-0 left-0"
+                style={{
+                  height: pageCover.height,
+                  backgroundColor: pageCover.color,
+                }}
+              />
+            ) : null}
             {shade ? (
               // Soft shading so the screen sits in a dim scene.
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-black/0 via-black/5 to-black/25" />

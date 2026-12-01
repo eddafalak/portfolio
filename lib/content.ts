@@ -24,12 +24,18 @@ export type DeviceScreen = {
   ];
   /** Live page shown on the screen, and a still of it at screenSize. */
   page?: string;
+  /** Points to shift the live page up inside the screen (e.g. to hide its fixed nav bar). */
+  pageOffsetTop?: number;
+  /** A plain strip over the top of the live page (e.g. to hide its fixed nav without scrolling). */
+  pageCover?: { height: number; color: string };
   still?: string;
   /** Or: a tall page design that scrolls on the screen between two stops (image y in px). */
   scroll?: {
     image: string;
     imageSize: [number, number];
     stops: [number, number];
+    /** Split-second stop at the first stop, slow scroll on to the second, then straight back up. */
+    glide?: boolean;
   };
   /** Browser viewport the page is laid out at (match the display's aspect). */
   screenSize?: [number, number];
@@ -91,6 +97,8 @@ export type Project = {
       /** Screen corner radius in px (default 20). */
       phoneRadius?: number;
     };
+    /** A device mock as the full-width banner under the pair (replaces banner). */
+    bannerScreen?: DeviceScreen;
     full?: string;
     /** Leave out the full-width block at the bottom. */
     noFull?: boolean;
@@ -101,6 +109,8 @@ export type Project = {
    * `weight` sets each band's share of the height (like a brand palette sheet).
    */
   palette?: { name: string; hex: string; weight?: number }[];
+  /** "split": first colour as a big block on the left, the rest stacked on the right (default: stacked bands). */
+  paletteLayout?: "stack" | "split";
   /**
    * Optional full-width showcase: a full page design shown in a rounded 16:10 window on a
    * light blue (#E3E4EA, from the palette) panel, scrolling slowly through the page (replaces caseImages.full).
@@ -337,24 +347,176 @@ export const projects: Project[] = [
     slug: "gangverk",
     title: "Gangverk",
     client: "Gangverk",
-    // PLACEHOLDER — your role and the year it launched.
-    role: "Design & development",
-    year: "20XX",
-    summary: "Website",
-    tags: ["Website"],
-    body: ["Case study text goes here."],
-    tone: ["#b8836a", "#9a6650"],
+    role: "Designer",
+    // PLACEHOLDER — check the year it launched.
+    year: "2025",
+    industry: "Software",
+    url: "https://www.gangverk.com/is",
+    summary: "",
+    tags: ["UX/UI Design", "Web design"],
+    // Draft text — edit freely.
+    intro:
+      "The website for Gangverk, the software studio I work at as a designer.",
+    body: [
+      "The site is built around three things: the projects, what the studio does, from AI and data to software, product and design, and what the team is writing about.",
+    ],
+    tone: ["#111111", "#EDEDEB"],
+    // Home card: Hæfni page in a dark browser window (narrow) + the monitor hero below (wide).
+    // All screens captured from the live site (gangverk.com/is) at 1440 wide, 2×.
+    images: { detail: "/work/gangverk/card-haefni.jpg" },
+    // Hero: front-facing monitor from Figma (Website '25 v2.0, node 10033:43942), 3502×2335, its gradient
+    // background replaced with flat light grey #EDEDEB, with the
+    // whole home page (1440×7326, 2×) scrolling on its screen.
+    heroScreen: {
+      mock: "/work/gangverk/monitor-front-grey.jpg",
+      mockSize: [3502, 2335],
+      // Screen: x 364.4–3109.5, y 370.8–1915.3 (measured along every edge; square corners), grown ~1px.
+      corners: [
+        [363.5, 370],
+        [3110.5, 370],
+        [3110.5, 1916.3],
+        [363.5, 1916.3],
+      ],
+      // 2745 × 1544.5 display = 16:9 → laid out at 1440 × 810.
+      screenSize: [1440, 810],
+      shade: false,
+      // Split-second stop at Magni (y 2400 at 2×), slowly on to the capabilities section (Þjónusta,
+      // y 2962 → 5924 at 2×), then straight back up.
+      scroll: {
+        image: "/work/gangverk/home-full.jpg",
+        imageSize: [2880, 14652],
+        stops: [2400, 5924],
+        glide: true,
+      },
+    },
+    caseImages: {
+      pair: ["/work/gangverk/verkefni.jpg", "/work/gangverk/haefni.jpg"],
+      // Left square: phone lying on a table, from Figma (Website '25 v2.0, node 10033:43946), 1488×1984,
+      // showing the live Capabilities page on mobile at the Data & Analytics section, so its video plays.
+      // (On the live site the section anchors are shifted by one: #engineering is Data & Analytics.)
+      pairScreens: [
+        {
+          mock: "/work/gangverk/phone-table.jpg",
+          mockSize: [1488, 1984],
+          // Screen edges: straight lines fitted to the outline of the lit screen where it meets the black
+          // bezel (rms ≤ 0.7px); the corners are where those lines cross (outside the rounded corners).
+          corners: [
+            [58.3, 488.6],
+            [657, 230.1],
+            [1432.3, 1173.7],
+            [829.5, 1469.6],
+          ],
+          screenSize: [393, 852],
+          // iPhone screen (55pt corners) with the photo's own Dynamic Island cut out (measured: x 140–239.5,
+          // y 10–39.6 in screen points), mapped through the perspective.
+          mask: "/work/gangverk/phone-table-screen.mask.png",
+          shade: false,
+          page: "https://www.gangverk.com/capabilities#engineering",
+          // The site's fixed nav (40px) is covered by a white strip, so the page keeps its own scroll
+          // position and the heading sits below the Dynamic Island.
+          pageCover: { height: 40, color: "#ffffff" },
+          // Shown while the page loads (and with reduced motion): the same section captured at 393×852, 3×.
+          still: "/work/gangverk/phone-data-analytics.jpg",
+          // Square crop of the portrait photo, centred on the phone.
+          coverPosition: [0.5, 0.21],
+        },
+        // Right square: iPad standing on a white plinth, from Figma (Website '25 v2.0,
+        // node 10039:44361), 866×866, showing the Work page with the Services tab open
+        // (captured at 1376×1032 — iPad Pro 13" landscape — at 2×).
+        {
+          mock: "/work/gangverk/ipad-plinth-zoom.jpg",
+          // Cropped to 700×700 around the iPad (from x 97, y 110) so it fills more of the square.
+          mockSize: [700, 700],
+          // Screen edges from the outline of the lit screen.
+          corners: [
+            [71, 113],
+            [631.5, 112.8],
+            [631, 537.5],
+            [71.5, 534.8],
+          ],
+          screenSize: [1376, 1032],
+          // Rounded screen corners (26pt).
+          mask: "/work/gangverk/ipad-plinth-zoom-screen.mask.png",
+          shade: false,
+          still: "/work/gangverk/ipad-work-services.jpg",
+        },
+      ],
+      // No full-width block under the pair.
+      noFull: true,
+    },
   },
   {
     slug: "husfelag",
     title: "Húsfélag",
-    client: "Húsfélag",
-    // PLACEHOLDER — the line next to the name, tags, your role and the year.
-    year: "20XX",
+    client: "Holtsgata 24",
+    role: "Design/developer",
+    year: "2026",
+    industry: "Housing",
     summary: "",
-    tags: [],
-    body: ["Case study text goes here."],
-    tone: ["#1f1f1f", "#3a3a3a"],
+    tags: ["UX/UI Design", "Development"],
+    intro:
+      "A web app I made for my own housing association. Running a housing association usually means email threads, paper minutes and invoices in someone's inbox. Húsfélag gives the board and the owners one shared place.",
+    body: [
+      "I built Holtsgata 24 for the housing association in my building. Before, invoices sat in someone's inbox, meetings were planned over email and nobody had the full picture of the finances. Now everyone can see the balance, the bills and who lives in which apartment, and the board books meetings and writes the minutes in the same place.",
+      "Every bill and document is kept together: invoices, reports, drawings and quotes. That also helps whoever buys an apartment next, because the building's whole history is there, ready to hand over.",
+      "I designed it in Figma and built it with React and Supabase.",
+    ],
+    tone: ["#18325a", "#18325a"],
+    // Home card: the Fundargerð screen on light blue, portrait 2400×3000 (narrow) + the laptop hero below (wide).
+    images: { detail: "/work/husfelag/card-tablet.jpg" },
+    // Hero: front-facing laptop from Figma (húsfélag, node 2017:17552), 3684×2456, with the
+    // Reikningar og skjöl design (node 2007:16747, exported at 2× = 2880×1778, whole frame, navy bands top and bottom to 2880×1872) on its screen.
+    heroScreen: {
+      mock: "/work/husfelag/laptop-front.jpg",
+      mockSize: [3684, 2456],
+      // Screen corners: where the dark bezel turns into the lit screen (x 632.5–3049, y 224–1796),
+      // grown ~2–3px on every side so the photo's old screen never peeks out.
+      corners: [
+        [630.5, 221],
+        [3051, 221],
+        [3050.5, 1798],
+        [631, 1799],
+      ],
+      // 2416 × 1571 display = 1.538 aspect → laid out at 1440 × 936.
+      screenSize: [1440, 936],
+      topRadius: 6,
+      shade: false,
+      still: "/work/husfelag/reikningar-figma-v2.jpg",
+    },
+    // Colour palette from Figma (húsfélag, node 379:15620): the blue as a big block on the left,
+    // off-white, light blue and yellow stacked on the right. (The Figma labels were copied from
+    // another palette, so the names/hexes here are the blocks' real colours.)
+    palette: [
+      { name: "Blár", hex: "#18325A" },
+      { name: "Hvítur", hex: "#FBFBFB" },
+      { name: "Ljósblár", hex: "#B4DFFF" },
+      { name: "Gulur", hex: "#DFFFB4" },
+    ],
+    paletteLayout: "split",
+    caseImages: {
+      // Second square: the screen alone (no bezel), rounded with a soft shadow on light blue #E4F3FF, showing the Fundargerð screen from
+      // Figma (húsfélag, node 2022:19924, exported at 2× = 2880×1702), 3000×3000, served at quality 95.
+      pair: [undefined, "/work/husfelag/ipad-fundargerd-v9.jpg"],
+      noFull: true,
+      // Banner: front-facing monitor from Figma (húsfélag, node 2022:20252; the source photo is only
+      // 1200×822). On its screen: the Eigendur design from Figma (node 2021:17687, exported at 2× = 2880×1778)
+      // with its cards re-rendered as six apartments 201–206 (mock eignarhlutfall, owners and sizes, same
+      // Helvetica Neue styles), and 152px of empty space cut from the middle to fit 16:9 (2880×1626).
+      bannerScreen: {
+        mock: "/work/husfelag/monitor.jpg",
+        mockSize: [1200, 822],
+        // Screen: inside the ~14.5px black bezel, measured from brightness across each edge.
+        corners: [
+          [236.5, 202.5],
+          [980, 202.5],
+          [980, 622.5],
+          [236.5, 622.5],
+        ],
+        screenSize: [1440, 813],
+        shade: false,
+        still: "/work/husfelag/monitor-screen-eigendur-v2.jpg",
+      },
+    },
   },
 ];
 

@@ -16,10 +16,47 @@ function inkFor(hex: string): string {
 export function Palette({
   colors,
   className,
+  layout = "stack",
 }: {
   colors: { name: string; hex: string; weight?: number }[];
   className: string;
+  /** "split": the first colour fills the left 45%, the rest stack on the right; name above hex. */
+  layout?: "stack" | "split";
 }) {
+  if (layout === "split") {
+    const [first, ...rest] = colors;
+    const label = (c: { name: string; hex: string }) => (
+      <div className="flex flex-col gap-[0.35em] leading-[1.05]">
+        <span>{c.name}</span>
+        <span className="tabular-nums">{c.hex}</span>
+      </div>
+    );
+    return (
+      <div
+        className={`reveal @container flex overflow-hidden rounded-[5px] ${className}`}
+        role="img"
+        aria-label={`Colour palette: ${colors.map((c) => `${c.name} ${c.hex}`).join(", ")}`}
+      >
+        <div
+          className="w-[45%] shrink-0 p-[3cqw] text-[clamp(8px,2.6cqw,18px)]"
+          style={{ backgroundColor: first.hex, color: inkFor(first.hex) }}
+        >
+          {label(first)}
+        </div>
+        <div className="flex flex-1 flex-col">
+          {rest.map((c) => (
+            <div
+              key={c.hex}
+              className="min-h-0 flex-1 basis-0 p-[3cqw] text-[clamp(8px,2.6cqw,18px)]"
+              style={{ backgroundColor: c.hex, color: inkFor(c.hex) }}
+            >
+              {label(c)}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       className={`reveal @container flex flex-col overflow-hidden rounded-[5px] ${className}`}
