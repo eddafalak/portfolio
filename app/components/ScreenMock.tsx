@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 type Point = [number, number];
@@ -136,6 +136,9 @@ export function ScreenMock({
   const boxRef = useRef<HTMLDivElement>(null);
   const [transform, setTransform] = useState<string | null>(null);
   const [reduced, setReduced] = useState(false);
+  // Phones get the still instead of the live page: a whole site in a warped iframe is too heavy there.
+  const [small, setSmall] = useState(false);
+  const live = page && !reduced && !small;
   const [loaded, setLoaded] = useState(false);
   const [mockLoaded, setMockLoaded] = useState(false);
   // Photo and screen appear together: never the photo's own screen, never a floating design.
@@ -143,6 +146,7 @@ export function ScreenMock({
 
   useEffect(() => {
     setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setSmall(window.matchMedia("(max-width: 639px)").matches);
     const box = boxRef.current;
     if (!box) return;
     // Corners pushed BLEED px outward from the screen's centre.
@@ -176,6 +180,19 @@ export function ScreenMock({
     return () => ro.disconnect();
     // Depends on the two numbers, not the (fresh-per-render default) array.
   }, [corners, mockSize, screenSize, fit, coverPosition[0], coverPosition[1]]);
+
+  // Screen images go through the image optimiser, sized for the box on screen, never the raw file
+  // (a full-page capture can be 40+ megapixels, more than a phone browser decodes cleanly).
+  const optimised = (src: string) => {
+    const { props } = getImageProps({
+      src,
+      alt: "",
+      fill: true,
+      sizes,
+      quality: 95,
+    });
+    return { src: props.src, srcSet: props.srcSet, sizes: props.sizes };
+  };
 
   return (
     <div
@@ -235,7 +252,7 @@ export function ScreenMock({
               // The design at the screen's width; page-scroll moves it between the stops (still for reduced motion).
               // biome-ignore lint/performance/noImgElement: plain image inside a CSS-warped layer
               <img
-                src={scroll.image}
+                {...optimised(scroll.image)}
                 alt=""
                 className={`page-scroll absolute top-0 left-0 block h-auto w-full max-w-none ${scroll.glide ? "page-scroll-glide" : ""}`}
                 style={{
@@ -248,12 +265,12 @@ export function ScreenMock({
             {still ? (
               // biome-ignore lint/performance/noImgElement: plain still inside a CSS-warped layer
               <img
-                src={still}
+                {...optimised(still)}
                 alt=""
                 className="absolute inset-0 size-full object-cover"
               />
             ) : null}
-            {reduced || !page ? null : (
+            {!live ? null : (
               <iframe
                 src={page}
                 title={alt}
@@ -274,7 +291,7 @@ export function ScreenMock({
                 className={`pointer-events-none absolute inset-0 size-full border-0 transition-opacity duration-700 ${loaded ? "opacity-100" : "opacity-0"}`}
               />
             )}
-            {page && !reduced && pageCover ? (
+            {live && pageCover ? (
               <div
                 className="pointer-events-none absolute top-0 right-0 left-0"
                 style={{

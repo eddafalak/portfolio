@@ -181,7 +181,7 @@ export const projects: Project[] = [
     client: "Domus Vox",
     // PLACEHOLDER — your role and the year it launched.
     role: "Design & development",
-    year: "20XX",
+    year: "2026",
     industry: "Music education",
     url: "https://domusvox.is",
     summary: "Website for a singing school.",
@@ -239,7 +239,7 @@ export const projects: Project[] = [
     title: "Veitur",
     client: "Veitur",
     role: "Design",
-    year: "2024–2025",
+    year: "2025",
     industry: "Utilities",
     url: "https://www.veitur.is",
     summary: "Rebuilding Veitur's application flow",
@@ -348,8 +348,7 @@ export const projects: Project[] = [
     title: "Gangverk",
     client: "Gangverk",
     role: "Designer",
-    // PLACEHOLDER — check the year it launched.
-    year: "2025",
+    year: "2026",
     industry: "Software",
     url: "https://www.gangverk.com/is",
     summary: "",
@@ -450,7 +449,7 @@ export const projects: Project[] = [
     title: "Húsfélag",
     client: "Holtsgata 24",
     role: "Design/developer",
-    year: "2026",
+    year: "2024",
     industry: "Housing",
     summary: "",
     tags: ["UX/UI Design", "Development"],
@@ -521,7 +520,7 @@ export const projects: Project[] = [
 ];
 
 export const contact = {
-  email: "hello@example.com",
+  email: "eddafalak91@gmail.com",
   // "#" = placeholder until the real profile URLs are added.
   links: [
     { label: "Instagram", href: "#" },
