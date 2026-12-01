@@ -30,7 +30,7 @@ export default function ProjectPage(props: PageProps<"/work/[slug]">) {
 }
 
 /**
- * A full page design in a square-cornered 16:10 window on the palette's light blue (#E3E4EA) panel.
+ * A full page design in a square-cornered 16:10 window on a coloured panel (default light blue #E3E4EA).
  * The page scrolls down to two stops, then back to the top (paused on hover, still for reduced motion).
  */
 function PageShowcase({
@@ -38,6 +38,7 @@ function PageShowcase({
   imageSize,
   stops,
   alt,
+  color = "#e3e4ea",
   className,
 }: {
   image: string;
@@ -45,6 +46,8 @@ function PageShowcase({
   /** Two scroll stops: the image y (px) that should sit at the top of the window. */
   stops?: [number, number];
   alt: string;
+  /** Panel colour behind the window. */
+  color?: string;
   className: string;
 }) {
   const WINDOW_ASPECT = 16 / 10;
@@ -57,7 +60,8 @@ function PageShowcase({
   ).map((y) => `${-Math.min(y / imageSize[1], maxTravel) * 100}%`);
   return (
     <div
-      className={`reveal group relative aspect-[3/2] overflow-hidden rounded-[5px] bg-[#e3e4ea] ${className}`}
+      className={`reveal group relative aspect-[3/2] overflow-hidden rounded-[5px] ${className}`}
+      style={{ backgroundColor: color }}
     >
       <div className="absolute top-[12.2%] right-[7.4%] left-[7.4%]">
         <div

@@ -121,6 +121,8 @@ export type Project = {
     /** Two scroll stops: the image y (px) to bring to the top of the window. */
     stops?: [number, number];
     alt: string;
+    /** Panel colour behind the window (default light blue #E3E4EA). */
+    color?: string;
   };
   /** A hand-built case study body (replaces the generic hero, overview and images). */
   caseStudy?: "veitur";
@@ -183,7 +185,7 @@ export const projects: Project[] = [
     role: "Design & development",
     year: "2026",
     industry: "Music education",
-    url: "https://domusvox.is",
+    url: "https://domusvox.vercel.app/",
     summary: "Website for a singing school.",
     tags: ["Web design", "Development"],
     // PLACEHOLDER — replace with your own intro and overview.
@@ -223,9 +225,21 @@ export const projects: Project[] = [
       // Stop 2: the photo row (y 2571–3512) centred in the window → top y 2591.5 → 5183 at 2×.
       stops: [3452, 5183],
       alt: "The Cantabile choir page from the Domus Vox website design",
+      color: "#000A1F",
     },
-    // Second square left empty for now, in the palette's beige.
-    caseImages: { pairColors: [undefined, "#FAF9F7"] },
+    // Second square: the front-facing phone render (recoloured to the square's beige) with the mobile
+    // Fréttir page (domusvox.vercel.app/frettir at 393 wide, 3×, under a 54pt status bar in the page colour).
+    caseImages: {
+      pairColors: [undefined, "#FAF9F7"],
+      pairScreens: [
+        undefined,
+        {
+          ...swedePhoneRender,
+          mock: "/work/domus-vox/phone-render-faf9f7.jpg",
+          still: "/work/domus-vox/phone-frettir.jpg",
+        },
+      ],
+    },
     // Brand colours from Figma (domus, node 1107:6014).
     palette: [
       { name: "Dark blue", hex: "#000D29" },
@@ -258,6 +272,7 @@ export const projects: Project[] = [
     role: "Design/developer",
     year: "2026",
     industry: "Beauty",
+    url: "https://swede-lips.vercel.app/",
     // Draft intro — edit freely.
     intro:
       "Online store for Swede Lips, a Nordic lip brand, designed and built to show each shade as it looks worn and to make picking a liner and gloss pair simple.",
@@ -362,7 +377,21 @@ export const projects: Project[] = [
     tone: ["#111111", "#EDEDEB"],
     // Home card: Hæfni page in a dark browser window (narrow) + the monitor hero below (wide).
     // All screens captured from the live site (gangverk.com/is) at 1440 wide, 2×.
-    images: { detail: "/work/gangverk/card-haefni.jpg" },
+    // Home card: the iPad on the plinth from the case study (whole photo, so the narrow slot has room).
+    cardDetailScreen: {
+      mock: "/work/gangverk/ipad-plinth.jpg",
+      mockSize: [866, 866],
+      corners: [
+        [168, 223],
+        [728.5, 222.8],
+        [728, 647.5],
+        [168.5, 644.8],
+      ],
+      screenSize: [1376, 1032],
+      mask: "/work/gangverk/ipad-plinth-screen.mask.png",
+      shade: false,
+      still: "/work/gangverk/ipad-work-services.jpg",
+    },
     // Hero: front-facing monitor from Figma (Website '25 v2.0, node 10033:43942), 3502×2335, its gradient
     // background replaced with flat light grey #EDEDEB, with the
     // whole home page (1440×7326, 2×) scrolling on its screen.
@@ -446,7 +475,7 @@ export const projects: Project[] = [
   },
   {
     slug: "husfelag",
-    title: "Húsfélag",
+    title: "Holtsgata 24",
     client: "Holtsgata 24",
     role: "Design/developer",
     year: "2024",
@@ -454,7 +483,7 @@ export const projects: Project[] = [
     summary: "",
     tags: ["UX/UI Design", "Development"],
     intro:
-      "A web app I made for my own housing association. Running a housing association usually means email threads, paper minutes and invoices in someone's inbox. Húsfélag gives the board and the owners one shared place.",
+      "A web app I made for my own housing association. Running a housing association usually means email threads, paper minutes and invoices in someone's inbox. Holtsgata 24 gives the board and the owners one shared place.",
     body: [
       "I built Holtsgata 24 for the housing association in my building. Before, invoices sat in someone's inbox, meetings were planned over email and nobody had the full picture of the finances. Now everyone can see the balance, the bills and who lives in which apartment, and the board books meetings and writes the minutes in the same place.",
       "Every bill and document is kept together: invoices, reports, drawings and quotes. That also helps whoever buys an apartment next, because the building's whole history is there, ready to hand over.",
