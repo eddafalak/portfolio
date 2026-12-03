@@ -36,6 +36,8 @@ export type DeviceScreen = {
     stops: [number, number];
     /** Split-second stop at the first stop, slow scroll on to the second, then straight back up. */
     glide?: boolean;
+    /** Seconds per loop (default 9.5, or 12 with glide); higher is slower. */
+    duration?: number;
   };
   /** Browser viewport the page is laid out at (match the display's aspect). */
   screenSize?: [number, number];
@@ -76,6 +78,12 @@ export type Project = {
     heroSize?: [number, number];
     /** Side-by-side pair (square slots); either may be left empty. */
     pair?: [string | undefined, string | undefined];
+    /** Shape of the pair's slots as [width, height] (default square), e.g. [4, 5] for taller frames. */
+    pairAspect?: [number, number];
+    /** Leave out the side-by-side pair (e.g. when one big banner carries the section). */
+    noPair?: boolean;
+    /** A device mock with a design on its screen as the full-width block under the banner (replaces full). */
+    fullScreen?: DeviceScreen;
     /** Fill colours for the pair's slots while they have no image. */
     pairColors?: [string | undefined, string | undefined];
     /** Crop position (CSS object-position) for each image in the pair, e.g. "50% 35%". */
@@ -127,6 +135,8 @@ export type Project = {
   /** A hand-built case study body (replaces the generic hero, overview and images). */
   caseStudy?: "veitur";
   heroScreen?: DeviceScreen;
+  /** A live layer on the hero screen that visitors can play with (e.g. a carousel that opens on hover). */
+  heroLive?: "lifetime-carousel";
   /** Home card's narrow slot: a device mock with a design on its screen, cropped to fill the slot. */
   cardDetailScreen?: DeviceScreen;
 };
@@ -543,6 +553,104 @@ export const projects: Project[] = [
         screenSize: [1440, 813],
         shade: false,
         still: "/work/husfelag/monitor-screen-eigendur-v2.jpg",
+      },
+    },
+  },
+  {
+    slug: "mylifetime",
+    title: "Mylifetime",
+    client: "A&E Television Networks",
+    // PLACEHOLDER — your role and the year.
+    role: "Design",
+    year: "2026",
+    industry: "Television",
+    url: "https://www.mylifetime.com",
+    summary: "",
+    tags: ["UX/UI Design"],
+    intro:
+      "Lifetime is A&E Television Networks’ channel for original movies, drama and reality series. Mylifetime.com is where viewers stream full episodes, follow new seasons and read about the shows they love.",
+    body: [
+      "Following the launch of the redesigned History platform, I extended the system to Mylifetime, adapting it to reflect the channel’s unique brand and editorial voice. The aim was to provide Lifetime with the same flexibility and editorial focus, while ensuring the design and experience felt distinct.",
+      "Made while working at Gangverk.",
+    ],
+    tone: ["#1c1c1c", "#2e2e2e"],
+    // Home card, narrow slot: the phone close-up from Figma (Website '25 v2.0, node 9981:23852), with the same
+    // Lifetime mobile screen as the banner's phone laid on it (inside the frame's rim, 36px bezel, 55pt corners),
+    // the phone at 55% of the card's width, its top 16% down, on the photo's own #0D0D0D (the photo extended down by
+    // repeating its last row) and running off the bottom. 2553×3191.
+    images: { detail: "/work/mylifetime/card-phone-lifetime-2.jpg" },
+    // Hero: laptop on a steel table by headphones from Figma (Lifetime playground, node 391:14683), 2992×1995,
+    // with the top of the single-hero Lifetime home page (Hero Carousel Preview, node 390:13039) on its screen.
+    // Other mocks kept in the folder: laptop-dark.jpg (domus, node 1107:5411; screen corners [1043.1, 213],
+    // [2414.8, 285.3], [2218, 1256], [823.8, 1129.2] at 1440 × 935), monitor.jpg / monitor-plum.jpg (node
+    // 391:14674). The slanted-carousel page (node 390:11041) is home-carousel-still.jpg; with
+    // heroLive: "lifetime-carousel" it plays the animated carousel.
+    heroScreen: {
+      mock: "/work/mylifetime/laptop.jpg",
+      mockSize: [2992, 1995],
+      // Screen: the old screen in the photo is pure black (0) and the bezel a hair lighter (1–5), so each edge
+      // is where the bezel's level drops to the screen's, read at three places per side and fitted to a line
+      // (left x = 0.163y + 473, right x = 0.170y + 1829, top y = −0.115x + 326.5, bottom y = −0.178x + 1500).
+      // The bottom sits above a ~12px strip of bezel over the chin.
+      corners: [
+        [515.3, 267.2],
+        [1850, 113.7],
+        [2024.4, 1139.8],
+        [696.5, 1376.2],
+      ],
+      // MacBook Pro 16" display (3456×2234) → laid out at 1440 × 931.
+      screenSize: [1440, 931],
+      topRadius: 14,
+      shade: false,
+      // The first 1440 × 931 of the page at 2×.
+      still: "/work/mylifetime/home-single-still-931-v2.jpg",
+    },
+    caseImages: {
+      // One big banner instead of the pair: a phone lying on black by a laptop, from Figma (Website '25 v2.0,
+      // node 10007:14951), 2992×1995. On its screen: the Lifetime mobile page (Crime Mobile, node 390:13814, at
+      // 3×): under the nav, the lower part of the Featured Video card ("The Rap Game", page y 1680-1965), then
+      // straight on to the "Now Streaming on Lifetime" carousel (from page y 2095.5), leaving out the grey ad
+      // placeholder between them; with an iPhone status bar, Dynamic Island and home indicator. The screen's long sides are the old (blue) story card's sides; its ends are placed from the
+      // photo's own Dynamic Island (centre 29.5pt from the top) and home indicator (10.5pt from the bottom),
+      // scaled along the phone (their 812pt apart = 1675.5px). Corners [844.8, 657.9], [1328.9, 122.1],
+      // [2817, 995.8], [2365, 1605.5]. Earlier pair images kept in the folder: mobile-flat-streaming-black.jpg,
+      // phone-slab-streaming-v2.jpg and promo-banner-f3f3f3.jpg (the "He Couldn't Let Go" promo).
+      noPair: true,
+      banner: {
+        image: "/work/mylifetime/banner-phone-laptop-3.jpg",
+        size: [2992, 1995],
+      },
+      // Under the banner: a browser window on a dark blue backdrop from Figma (Lifetime playground, node
+      // 391:14680), 4096×2640, with the Lifetime desktop front page (Hero Carousel Preview, node 390:13039,
+      // 1440×5800 at 2×) scrolling in it. The window is front-on: x 375.5–3721.5, y 424.5–2302.5 (16:9 → laid
+      // out at 1440 × 808); the mask is that rectangle with its 26px corners, so all four corners match.
+      fullScreen: {
+        // Its dark blue backdrop replaced with the neutral grey gradient from the Website '25 v2.0 monitor shot
+        // (node 10043:49878), at 38% of its brightness: #171717 at the top to #5A5A5A at the bottom, lightening
+        // faster in the lower half, with a soft shadow under the window. The window itself is untouched (cut out with its own antialiased
+        // corner mask). The original blue is window-blue.jpg.
+        mock: "/work/mylifetime/window-gradient-darker.jpg",
+        mockSize: [4096, 2640],
+        corners: [
+          [375.5, 424.5],
+          [3721.5, 424.5],
+          [3721.5, 2302.5],
+          [375.5, 2302.5],
+        ],
+        screenSize: [1440, 808],
+        topRadius: 0,
+        shade: false,
+        mask: "/work/mylifetime/window-blue-screen.mask.png",
+        // Split-second stop at the top (the hero), slowly on to the "He Couldn't Let Go" promo (y 3868, its
+        // 680px band centred in the window: top at 3804 → 7608 at 2×), then straight back up.
+        scroll: {
+          image: "/work/mylifetime/home-full-v2.jpg",
+          imageSize: [2880, 11600],
+          stops: [0, 7608],
+          glide: true,
+          // Three times slower than the default glide (12s), so the page can be read as it passes.
+          duration: 36,
+        },
       },
     },
   },

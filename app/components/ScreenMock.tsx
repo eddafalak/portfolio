@@ -1,7 +1,7 @@
 "use client";
 
 import Image, { getImageProps } from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 type Point = [number, number];
 
@@ -30,6 +30,8 @@ export type ScreenMockProps = {
     stops: [number, number];
     /** Split-second stop at the first stop, slow scroll on to the second, then straight back up. */
     glide?: boolean;
+    /** Seconds per loop (default 9.5, or 12 with glide); higher is slower. */
+    duration?: number;
   };
   /** Browser viewport the page is laid out at; match the display's aspect so it isn't stretched. */
   screenSize?: [number, number];
@@ -56,6 +58,11 @@ export type ScreenMockProps = {
   priority?: boolean;
   alt: string;
   className?: string;
+  /**
+   * Live layer on top of the screen, laid out in screenSize px and warped with it (e.g. a carousel to
+   * hover). The screen ignores the pointer; give the parts that should react `pointer-events-auto`.
+   */
+  children?: ReactNode;
 };
 
 // Push the warped screen out this many mock px so no old screen pixels show at the edges.
@@ -132,6 +139,7 @@ export function ScreenMock({
   priority = false,
   alt,
   className = "",
+  children,
 }: ScreenMockProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [transform, setTransform] = useState<string | null>(null);
@@ -258,6 +266,9 @@ export function ScreenMock({
                 style={{
                   ["--page-stop-1" as string]: `${(-scroll.stops[0] / scroll.imageSize[1]) * 100}%`,
                   ["--page-stop-2" as string]: `${(-scroll.stops[1] / scroll.imageSize[1]) * 100}%`,
+                  ...(scroll.duration && {
+                    animationDuration: `${scroll.duration}s`,
+                  }),
                 }}
               />
             ) : null}
@@ -270,6 +281,7 @@ export function ScreenMock({
                 className="absolute inset-0 size-full object-cover"
               />
             ) : null}
+            {children}
             {!live ? null : (
               <iframe
                 src={page}

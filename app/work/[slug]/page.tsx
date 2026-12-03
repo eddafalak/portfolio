@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { LifetimeCarousel } from "@/app/components/LifetimeCarousel";
 import { Palette } from "@/app/components/Palette";
 import { PhoneScreens } from "@/app/components/PhoneScreens";
 import { ScreenMock } from "@/app/components/ScreenMock";
@@ -205,7 +206,11 @@ async function ProjectContent({
               priority
               alt={project.title}
               className="reveal mt-12 rounded-[5px]"
-            />
+            >
+              {project.heroLive === "lifetime-carousel" ? (
+                <LifetimeCarousel />
+              ) : null}
+            </ScreenMock>
           ) : (
             <Shot
               src={imgs?.hero}
@@ -229,48 +234,58 @@ async function ProjectContent({
           </section>
 
           {/* Image sequence */}
-          <div className="mt-16 grid gap-3 sm:grid-cols-2 sm:gap-5">
-            {[0, 1].map((i) => {
-              const screen = imgs?.pairScreens?.[i];
-              if (screen) {
-                return (
-                  <div
-                    key={i}
-                    className="reveal relative aspect-[1/1] overflow-hidden rounded-[5px]"
-                  >
-                    <ScreenMock
-                      {...screen}
-                      fit="cover"
-                      sizes="(min-width: 640px) 50vw, 100vw"
-                      alt=""
+          {imgs?.noPair ? null : (
+            <div className="mt-16 grid gap-3 sm:grid-cols-2 sm:gap-5">
+              {[0, 1].map((i) => {
+                const screen = imgs?.pairScreens?.[i];
+                if (screen) {
+                  return (
+                    <div
+                      key={i}
+                      className="reveal relative aspect-[1/1] overflow-hidden rounded-[5px]"
+                      style={
+                        imgs?.pairAspect
+                          ? {
+                              aspectRatio: `${imgs.pairAspect[0]} / ${imgs.pairAspect[1]}`,
+                            }
+                          : undefined
+                      }
+                    >
+                      <ScreenMock
+                        {...screen}
+                        fit="cover"
+                        sizes="(min-width: 640px) 50vw, 100vw"
+                        alt=""
+                      />
+                    </div>
+                  );
+                }
+                if (i === 0 && project.palette) {
+                  return (
+                    <Palette
+                      key={i}
+                      colors={project.palette}
+                      layout={project.paletteLayout}
+                      className="aspect-[1/1]"
                     />
-                  </div>
-                );
-              }
-              if (i === 0 && project.palette) {
+                  );
+                }
                 return (
-                  <Palette
+                  <Shot
                     key={i}
-                    colors={project.palette}
-                    layout={project.paletteLayout}
+                    src={imgs?.pair?.[i]}
+                    color={imgs?.pairColors?.[i] ?? (i === 0 ? light : dark)}
+                    position={imgs?.pairPositions?.[i]}
+                    aspect={imgs?.pairAspect}
+                    quality={95}
+                    alt=""
+                    sizes="(min-width: 640px) 50vw, 100vw"
                     className="aspect-[1/1]"
                   />
                 );
-              }
-              return (
-                <Shot
-                  key={i}
-                  src={imgs?.pair?.[i]}
-                  color={imgs?.pairColors?.[i] ?? (i === 0 ? light : dark)}
-                  position={imgs?.pairPositions?.[i]}
-                  quality={95}
-                  alt=""
-                  sizes="(min-width: 640px) 50vw, 100vw"
-                  className="aspect-[1/1]"
-                />
-              );
-            })}
-          </div>
+              })}
+            </div>
+          )}
           {/* Optional full-width banner under the pair. */}
           {imgs?.bannerScreen ? (
             <ScreenMock
@@ -294,11 +309,18 @@ async function ProjectContent({
               alt=""
               sizes="100vw"
               aspect={imgs.banner.size}
-              className={`mt-3 sm:mt-5 ${imgs.banner.size ? "" : "aspect-[16/9]"}`}
+              className={`${imgs.noPair ? "mt-16" : "mt-3 sm:mt-5"} ${imgs.banner.size ? "" : "aspect-[16/9]"}`}
             />
           ) : null}
           {project.pageShowcase ? (
             <PageShowcase {...project.pageShowcase} className="mt-3 sm:mt-5" />
+          ) : imgs?.fullScreen ? (
+            <ScreenMock
+              {...imgs.fullScreen}
+              sizes="100vw"
+              alt=""
+              className="reveal mt-3 overflow-hidden rounded-[5px] sm:mt-5"
+            />
           ) : imgs?.noFull ? null : (
             <Shot
               src={imgs?.full}
