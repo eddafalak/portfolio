@@ -198,7 +198,7 @@ export const projects: Project[] = [
     industry: "Music education",
     url: "https://domusvox.vercel.app/",
     summary: "Website for a singing school.",
-    tags: ["Web design", "Development"],
+    tags: ["Web design", "Development", "Branding"],
     // PLACEHOLDER — replace with your own intro and overview.
     intro:
       "Placeholder intro: one or two sentences on what Domus Vox is and what the new website does for it.",
@@ -288,7 +288,7 @@ export const projects: Project[] = [
     intro:
       "Online store for Swede Lips, a Nordic lip brand, designed and built to show each shade as it looks worn and to make picking a liner and gloss pair simple.",
     summary: "",
-    tags: ["Design", "Development"],
+    tags: ["Design", "Development", "Branding"],
     body: ["Case study text goes here."],
     tone: ["#2f3a33", "#4d5d52"],
     // Hero: MacBook at an angle on a grey shelf (Figma "Website 25 v2.0", node 9981:23749), with the
@@ -378,7 +378,7 @@ export const projects: Project[] = [
     industry: "Software",
     url: "https://www.gangverk.com/is",
     summary: "",
-    tags: ["UX/UI Design", "Web design"],
+    tags: ["UX/UI Design", "Web design", "Development"],
     // Draft text — edit freely.
     intro:
       "The website for Gangverk, the software studio I work at as a designer.",
@@ -492,7 +492,7 @@ export const projects: Project[] = [
     year: "2024",
     industry: "Housing",
     summary: "",
-    tags: ["UX/UI Design", "Development"],
+    tags: ["UX/UI Design", "Development", "Branding"],
     intro:
       "A web app I made for my own housing association. Running a housing association usually means email threads, paper minutes and invoices in someone's inbox. Holtsgata 24 gives the board and the owners one shared place.",
     body: [
@@ -579,7 +579,9 @@ export const projects: Project[] = [
     // Lifetime mobile screen as the banner's phone laid on it (inside the frame's rim, 36px bezel, 55pt corners),
     // the phone at 55% of the card's width, its top 16% down, on the photo's own #0D0D0D (the photo extended down by
     // repeating its last row) and running off the bottom. 2553×3191.
-    images: { detail: "/work/mylifetime/card-phone-lifetime-2.jpg" },
+    // On light grey #EDEDEB: the phone cut out of the dark version (card-phone-lifetime-2.jpg) along its
+    // rounded outline (x 580.5–1996, top 509.5, 235px corners) plus its side buttons.
+    images: { detail: "/work/mylifetime/card-phone-lifetime-light.jpg" },
     // Hero: laptop on a steel table by headphones from Figma (Lifetime playground, node 391:14683), 2992×1995,
     // with the top of the single-hero Lifetime home page (Hero Carousel Preview, node 390:13039) on its screen.
     // Other mocks kept in the folder: laptop-dark.jpg (domus, node 1107:5411; screen corners [1043.1, 213],
