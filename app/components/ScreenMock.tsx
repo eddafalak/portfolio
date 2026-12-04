@@ -29,7 +29,8 @@ export type ScreenMockProps = {
     imageSize: [number, number];
     stops: [number, number];
     /** Split-second stop at the first stop, slow scroll on to the second, then straight back up. */
-    glide?: boolean;
+    /** "slow": one even run down to stop 2 with a short pause at the top. */
+    glide?: boolean | "slow";
     /** Seconds per loop (default 9.5, or 12 with glide); higher is slower. */
     duration?: number;
   };
@@ -262,7 +263,7 @@ export function ScreenMock({
               <img
                 {...optimised(scroll.image)}
                 alt=""
-                className={`page-scroll absolute top-0 left-0 block h-auto w-full max-w-none ${scroll.glide ? "page-scroll-glide" : ""}`}
+                className={`page-scroll absolute top-0 left-0 block h-auto w-full max-w-none ${scroll.glide === "slow" ? "page-scroll-slow" : scroll.glide ? "page-scroll-glide" : ""}`}
                 style={{
                   ["--page-stop-1" as string]: `${(-scroll.stops[0] / scroll.imageSize[1]) * 100}%`,
                   ["--page-stop-2" as string]: `${(-scroll.stops[1] / scroll.imageSize[1]) * 100}%`,

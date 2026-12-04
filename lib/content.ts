@@ -35,7 +35,8 @@ export type DeviceScreen = {
     imageSize: [number, number];
     stops: [number, number];
     /** Split-second stop at the first stop, slow scroll on to the second, then straight back up. */
-    glide?: boolean;
+    /** "slow": one even run down to stop 2 with a short pause at the top. */
+    glide?: boolean | "slow";
     /** Seconds per loop (default 9.5, or 12 with glide); higher is slower. */
     duration?: number;
   };
@@ -586,24 +587,31 @@ export const projects: Project[] = [
     // 391:14674). The slanted-carousel page (node 390:11041) is home-carousel-still.jpg; with
     // heroLive: "lifetime-carousel" it plays the animated carousel.
     heroScreen: {
-      mock: "/work/mylifetime/laptop.jpg",
+      // iPad lying at an angle on black, from Figma (Website '25 v2.0, node 10007:15466), 2992×1995.
+      // Screen edges: lines fitted to the outline of the lit screen; corners are where they cross.
+      // Earlier hero: laptop.jpg (laptop by headphones, corners [515.3, 267.2], [1850, 113.7],
+      // [2024.4, 1139.8], [696.5, 1376.2] at 1440 × 931, still home-single-still-931-v2.jpg).
+      mock: "/work/mylifetime/ipad-black.jpg",
       mockSize: [2992, 1995],
-      // Screen: the old screen in the photo is pure black (0) and the bezel a hair lighter (1–5), so each edge
-      // is where the bezel's level drops to the screen's, read at three places per side and fitted to a line
-      // (left x = 0.163y + 473, right x = 0.170y + 1829, top y = −0.115x + 326.5, bottom y = −0.178x + 1500).
-      // The bottom sits above a ~12px strip of bezel over the chin.
       corners: [
-        [515.3, 267.2],
-        [1850, 113.7],
-        [2024.4, 1139.8],
-        [696.5, 1376.2],
+        [184.8, 800.8],
+        [1878.3, 118.5],
+        [2814.4, 1003.3],
+        [1067.3, 1824.6],
       ],
-      // MacBook Pro 16" display (3456×2234) → laid out at 1440 × 931.
-      screenSize: [1440, 931],
-      topRadius: 14,
+      // iPad Pro 13" landscape; rounded screen corners (18pt) mapped through the perspective.
+      screenSize: [1376, 1032],
+      mask: "/work/mylifetime/ipad-black-screen.mask.png",
       shade: false,
-      // The first 1440 × 931 of the page at 2×.
-      still: "/work/mylifetime/home-single-still-931-v2.jpg",
+      // The Lifetime home page (Hero Carousel Preview, 1440×5800 at 2×) scrolling slowly down to the
+      // "He Couldn't Let Go" promo (top at 7608 in the image), back up, and only a short pause at the top.
+      scroll: {
+        image: "/work/mylifetime/home-full-v2.jpg",
+        imageSize: [2880, 11600],
+        stops: [0, 7608],
+        glide: "slow",
+        duration: 25,
+      },
     },
     caseImages: {
       // One big banner instead of the pair: a phone lying on black by a laptop, from Figma (Website '25 v2.0,
@@ -620,38 +628,9 @@ export const projects: Project[] = [
         image: "/work/mylifetime/banner-phone-laptop-3.jpg",
         size: [2992, 1995],
       },
-      // Under the banner: a browser window on a dark blue backdrop from Figma (Lifetime playground, node
-      // 391:14680), 4096×2640, with the Lifetime desktop front page (Hero Carousel Preview, node 390:13039,
-      // 1440×5800 at 2×) scrolling in it. The window is front-on: x 375.5–3721.5, y 424.5–2302.5 (16:9 → laid
-      // out at 1440 × 808); the mask is that rectangle with its 26px corners, so all four corners match.
-      fullScreen: {
-        // Its dark blue backdrop replaced with the neutral grey gradient from the Website '25 v2.0 monitor shot
-        // (node 10043:49878), at 38% of its brightness: #171717 at the top to #5A5A5A at the bottom, lightening
-        // faster in the lower half, with a soft shadow under the window. The window itself is untouched (cut out with its own antialiased
-        // corner mask). The original blue is window-blue.jpg.
-        mock: "/work/mylifetime/window-gradient-darker.jpg",
-        mockSize: [4096, 2640],
-        corners: [
-          [375.5, 424.5],
-          [3721.5, 424.5],
-          [3721.5, 2302.5],
-          [375.5, 2302.5],
-        ],
-        screenSize: [1440, 808],
-        topRadius: 0,
-        shade: false,
-        mask: "/work/mylifetime/window-blue-screen.mask.png",
-        // Split-second stop at the top (the hero), slowly on to the "He Couldn't Let Go" promo (y 3868, its
-        // 680px band centred in the window: top at 3804 → 7608 at 2×), then straight back up.
-        scroll: {
-          image: "/work/mylifetime/home-full-v2.jpg",
-          imageSize: [2880, 11600],
-          stops: [0, 7608],
-          glide: true,
-          // Three times slower than the default glide (12s), so the page can be read as it passes.
-          duration: 36,
-        },
-      },
+      // Nothing under the banner. The browser window that was here (window-gradient-darker.jpg with
+      // home-full-v2.jpg scrolling in it) is kept in the folder.
+      noFull: true,
     },
   },
 ];

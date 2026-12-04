@@ -119,6 +119,25 @@ body {
   animation: page-scroll-glide 12s ease-in-out infinite;
 }
 
+/* The same down and up speed as page-scroll-glide at 36s (12s down, 11s up), with a 2s pause at the top. */
+@keyframes page-scroll-slow {
+  0%,
+  4% {
+    transform: translateY(0);
+  }
+  52% {
+    transform: translateY(var(--page-stop-2));
+  }
+  96%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.page-scroll-slow {
+  animation: page-scroll-slow 25s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .page-scroll {
