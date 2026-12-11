@@ -34,6 +34,17 @@ export type ScreenMockProps = {
     /** Seconds per loop (default 9.5, or 12 with glide); higher is slower. */
     duration?: number;
   };
+  /**
+   * A row of cards (one wide image) laid over part of the still, swiped sideways like a carousel:
+   * rect is where the row sits on the screen [x, y, w, h] in screenSize px; stops are the row's x
+   * offsets to swipe to (two), before it swipes back to the start.
+   */
+  swipe?: {
+    image: string;
+    imageSize: [number, number];
+    rect: [number, number, number, number];
+    stops: [number, number];
+  };
   /** Browser viewport the page is laid out at; match the display's aspect so it isn't stretched. */
   screenSize?: [number, number];
   /** Radius of the display's top corners, in screenSize px. */
@@ -130,6 +141,7 @@ export function ScreenMock({
   pageCover,
   still,
   scroll,
+  swipe,
   screenSize = DEFAULT_SCREEN,
   topRadius = 14,
   shade = true,
@@ -281,6 +293,34 @@ export function ScreenMock({
                 alt=""
                 className="absolute inset-0 size-full object-cover"
               />
+            ) : null}
+            {swipe ? (
+              // The card row over the still, clipped to its place on the screen and swiped sideways.
+              <div
+                className="absolute overflow-hidden"
+                style={{
+                  left: swipe.rect[0],
+                  top: swipe.rect[1],
+                  width: swipe.rect[2],
+                  height: swipe.rect[3],
+                }}
+              >
+                {/* Full-size file: the row is several screens wide, so the optimiser's screen-sized pick would be soft. */}
+                {/* biome-ignore lint/performance/noImgElement: plain image inside a CSS-warped layer */}
+                <img
+                  src={swipe.image}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="card-swipe absolute top-0 left-0 block max-w-none"
+                  style={{
+                    width: swipe.imageSize[0],
+                    height: swipe.imageSize[1],
+                    ["--swipe-1" as string]: `${-swipe.stops[0]}px`,
+                    ["--swipe-2" as string]: `${-swipe.stops[1]}px`,
+                  }}
+                />
+              </div>
             ) : null}
             {children}
             {!live ? null : (

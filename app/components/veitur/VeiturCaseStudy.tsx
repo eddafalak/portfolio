@@ -228,7 +228,9 @@ function TextRow({
 }) {
   return (
     <section className="reveal grid gap-3 sm:grid-cols-2 sm:gap-5">
-      <h2 className="text-[12px] font-medium text-muted">{label}</h2>
+      <h2 className="text-[12px] leading-[16px] font-medium text-muted">
+        {label}
+      </h2>
       <div className="space-y-4 text-base leading-[1.6]">{children}</div>
     </section>
   );

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Figtree } from "next/font/google";
+import { Figtree, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { contact, site } from "@/lib/content";
 import { Cursor } from "./components/Cursor";
@@ -11,6 +11,12 @@ const figtree = Figtree({
   subsets: ["latin"],
 });
 
+// Trying Geist Mono (open source, OFL) as the site font.
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin", "latin-ext"],
+});
+
 export const metadata: Metadata = {
   title: { default: site.name, template: `%s — ${site.name}` },
   description: `${site.name} — ${site.disciplines}`,
@@ -18,11 +24,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${figtree.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${figtree.variable} ${geistMono.variable} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col">
         <Cursor />
         {/* Same columns and gap as the first project row, so the tagline sits on the wide card's left edge. */}
-        <header className="sticky top-0 z-40 grid grid-cols-[35fr_65fr] items-baseline gap-3 bg-background/80 px-4 py-4 text-[16px] font-light backdrop-blur-sm sm:gap-5 sm:px-6">
+        <header className="sticky top-0 z-40 grid grid-cols-[35fr_65fr] items-baseline gap-3 bg-background/80 px-4 py-4 text-[12px] leading-[16px] font-light backdrop-blur-sm sm:gap-5 sm:px-6">
           <Link href="/" className="whitespace-nowrap">
             {site.name}
           </Link>
@@ -54,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
         <footer
           id="contact"
-          className="mt-32 grid gap-6 px-4 pt-12 pb-6 text-[12px] sm:px-6 lg:grid-cols-4 lg:items-end"
+          className="mt-32 grid gap-6 px-4 pt-12 pb-6 text-[12px] leading-[16px] sm:px-6 lg:grid-cols-4 lg:items-end"
         >
           <div>
             <a

@@ -3,7 +3,7 @@
 :root {
   --background: #ffffff;
   --foreground: #111111;
-  --muted: #8a8a8a;
+  --muted: #767676;
   --line: #e8e8e8;
 }
 
@@ -22,7 +22,7 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   /* "TWK Lausanne" (Weltkern) renders where installed locally; web files need a licence covering this site. */
-  --font-sans: "TWK Lausanne", var(--font-figtree), system-ui, sans-serif;
+  --font-sans: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 html {
@@ -33,7 +33,7 @@ body {
   background: var(--background);
   color: var(--foreground);
   /* Same stack as --font-sans (@theme inline doesn't emit that variable at runtime). */
-  font-family: "TWK Lausanne", var(--font-figtree), system-ui, sans-serif;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 /* Hide the native cursor when the custom dot cursor is active. */
@@ -138,8 +138,53 @@ body {
   animation: page-scroll-slow 25s ease-in-out infinite;
 }
 
+/* Carousel swipe on a phone screen: rest on a card, swipe to the next, then the next, then back to the first. */
+@keyframes card-swipe {
+  0%,
+  24% {
+    transform: translateX(0);
+  }
+  32%,
+  56% {
+    transform: translateX(var(--swipe-1));
+  }
+  64%,
+  88% {
+    transform: translateX(var(--swipe-2));
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.card-swipe {
+  animation: card-swipe 9s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  will-change: transform;
+}
+
+/* Two slides switching: the second fades in (like the slider's colour change), holds, then fades back out. */
+@keyframes slide-swap {
+  0%,
+  40% {
+    opacity: 0;
+  }
+  50%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.slide-swap {
+  animation: slide-swap 8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal,
+  .slide-swap,
+  .card-swipe,
   .page-scroll {
     animation: none;
   }

@@ -149,7 +149,7 @@ export function ProjectCard({
           {project.tags.map((t) => (
             <li
               key={t}
-              className="rounded-[2px] bg-foreground/[0.07] px-2.5 pt-0.5 pb-[3px] text-[12px]"
+              className="rounded-[2px] bg-foreground/[0.07] px-2.5 pt-0.5 pb-[3px] text-[12px] leading-[16px]"
             >
               {t}
             </li>

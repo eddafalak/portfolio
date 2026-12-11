@@ -40,6 +40,7 @@ function PageShowcase({
   stops,
   alt,
   color = "#e3e4ea",
+  frames,
   className,
 }: {
   image: string;
@@ -49,6 +50,8 @@ function PageShowcase({
   alt: string;
   /** Panel colour behind the window. */
   color?: string;
+  /** Two window-sized frames that switch back and forth instead of a scrolling page. */
+  frames?: [string, string];
   className: string;
 }) {
   const WINDOW_ASPECT = 16 / 10;
@@ -69,19 +72,41 @@ function PageShowcase({
           className="overflow-hidden bg-white"
           style={{ aspectRatio: "16 / 10" }}
         >
-          <Image
-            src={image}
-            alt={alt}
-            width={imageSize[0]}
-            height={imageSize[1]}
-            sizes="(min-width: 640px) 86vw, 100vw"
-            quality={95}
-            className="page-scroll block h-auto w-full group-hover:[animation-play-state:paused]"
-            style={{
-              ["--page-stop-1" as string]: s1,
-              ["--page-stop-2" as string]: s2,
-            }}
-          />
+          {frames ? (
+            // The second frame fades in over the first and back out: a slider switching between two slides.
+            <div className="relative size-full">
+              <Image
+                src={frames[0]}
+                alt={alt}
+                fill
+                sizes="(min-width: 640px) 86vw, 100vw"
+                quality={95}
+                className="object-cover"
+              />
+              <Image
+                src={frames[1]}
+                alt=""
+                fill
+                sizes="(min-width: 640px) 86vw, 100vw"
+                quality={95}
+                className="slide-swap object-cover group-hover:[animation-play-state:paused]"
+              />
+            </div>
+          ) : (
+            <Image
+              src={image}
+              alt={alt}
+              width={imageSize[0]}
+              height={imageSize[1]}
+              sizes="(min-width: 640px) 86vw, 100vw"
+              quality={95}
+              className="page-scroll block h-auto w-full group-hover:[animation-play-state:paused]"
+              style={{
+                ["--page-stop-1" as string]: s1,
+                ["--page-stop-2" as string]: s2,
+              }}
+            />
+          )}
         </div>
       </div>
     </div>
@@ -163,18 +188,19 @@ async function ProjectContent({
         <span aria-hidden>←</span> Back
       </Link>
 
-      {/* Header: big title on the left half; intro, dashed rule and meta on the right half. */}
+      {/* Header: big title on the left half; intro, dashed rule and meta on the right half.
+          Both trim the space above their capitals (text-box), so the title's top lines up with the intro's first line. */}
       <header className="reveal mt-24 grid items-start gap-8 sm:mt-32 sm:grid-cols-2 sm:gap-5">
-        <h1 className="text-[clamp(3rem,8vw,6rem)] leading-[1.05] font-normal tracking-[-0.035em]">
+        <h1 className="text-[clamp(3rem,8vw,6rem)] leading-[1.05] font-normal tracking-[-0.035em] [text-box:trim-both_cap_alphabetic]">
           {project.title}
         </h1>
         <div>
           {project.intro ? (
-            <p className="text-[24px] leading-[1.3] sm:text-[30px] sm:leading-[1.25]">
+            <p className="text-[18px] leading-[1.35] [text-box:trim-start_cap_alphabetic] sm:text-[24px] sm:leading-[1.3]">
               {project.intro}
             </p>
           ) : null}
-          <dl className="mt-10 grid grid-cols-2 gap-x-3 gap-y-6 border-t border-dashed border-foreground/15 pt-6 text-base sm:flex sm:justify-between sm:gap-x-5">
+          <dl className="mt-10 grid grid-cols-2 gap-x-3 gap-y-6 border-t border-dashed border-foreground/15 pt-6 text-[14px] leading-[20px] sm:flex sm:justify-between sm:gap-x-5">
             {meta.map((m) => (
               <div key={m.label}>
                 <dt className="text-muted">{m.label}</dt>
@@ -187,7 +213,7 @@ async function ProjectContent({
               href={project.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-block text-base underline decoration-foreground/30 underline-offset-4 transition-colors duration-200 hover:decoration-foreground"
+              className="mt-6 inline-block text-[14px] underline decoration-foreground/30 underline-offset-4 transition-colors duration-200 hover:decoration-foreground"
             >
               Visit site ↗
             </a>
@@ -225,7 +251,9 @@ async function ProjectContent({
 
           {/* Page splits into two equal halves: small labels on the left, text on the right. */}
           <section className="mt-16 grid gap-3 sm:grid-cols-2 sm:gap-5">
-            <h2 className="text-[12px] font-medium text-muted">Overview</h2>
+            <h2 className="text-[12px] leading-[16px] font-medium text-muted">
+              Overview
+            </h2>
             <div className="space-y-4 text-base leading-[1.6]">
               {project.body.map((para) => (
                 <p key={para}>{para}</p>
@@ -336,7 +364,9 @@ async function ProjectContent({
       {/* Next project */}
       <section className="mt-24 grid gap-3 border-t border-dashed border-foreground/15 pt-12 sm:grid-cols-2 sm:gap-5">
         <div className="sm:col-start-2">
-          <h2 className="text-[12px] font-medium text-muted">Next project</h2>
+          <h2 className="text-[12px] leading-[16px] font-medium text-muted">
+            Next project
+          </h2>
           <Link
             href={`/work/${next.slug}`}
             data-cursor="view"

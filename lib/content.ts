@@ -9,6 +9,16 @@ export const site = {
   // PLACEHOLDER — replace with your own about text.
   about:
     "I'm a creative designer with a master's degree in strategic management, and a storyteller at heart. I create beautiful, usable interfaces and experiences, with a focus on visual identity.",
+  // Shown under Intro on the home page, in two columns (first half on the left).
+  services: [
+    "UX/UI design",
+    "Web design",
+    "Front-end development",
+    "Design systems",
+    "Branding & visual identity",
+    "Art direction",
+    "Storytelling & content",
+  ],
 };
 
 /** A device photo with a page design (live, still, or scrolling image) laid onto its screen. */
@@ -39,6 +49,17 @@ export type DeviceScreen = {
     glide?: boolean | "slow";
     /** Seconds per loop (default 9.5, or 12 with glide); higher is slower. */
     duration?: number;
+  };
+  /**
+   * A row of cards (one wide image) laid over part of the still, swiped sideways like a carousel:
+   * rect is where the row sits on the screen [x, y, w, h] in screenSize px; stops are the row's x
+   * offsets to swipe to (two), before it swipes back to the start.
+   */
+  swipe?: {
+    image: string;
+    imageSize: [number, number];
+    rect: [number, number, number, number];
+    stops: [number, number];
   };
   /** Browser viewport the page is laid out at (match the display's aspect). */
   screenSize?: [number, number];
@@ -132,6 +153,8 @@ export type Project = {
     alt: string;
     /** Panel colour behind the window (default light blue #E3E4EA). */
     color?: string;
+    /** Instead of scrolling: two window-sized frames (16:10) that switch back and forth, like a slider. */
+    frames?: [string, string];
   };
   /** A hand-built case study body (replaces the generic hero, overview and images). */
   caseStudy?: "veitur";
@@ -229,13 +252,16 @@ export const projects: Project[] = [
       still: "/work/domus-vox/landing-front.jpg",
     },
     // Full-width showcase: the Cantabile choir page from Figma (domus, node 986:4602), 1440×3906 at 2×.
+    // The teacher slider on Syngjandi forskóli (domusvox.vercel.app/korar/syngjandi-forskoli, 1440 × 900 at 2×, site header hidden):
+    // Arnar Dan, then the "Næsti" arrow to Sigríður Soffía, switching back and forth.
     pageShowcase: {
-      image: "/work/domus-vox/cantabile-v2.jpg",
-      imageSize: [2880, 7812],
-      // Stop 1: the Arnar Dan section (y 1781–2571) centred in the 900px window → top y 1726 → 3452 at 2×.
-      // Stop 2: the photo row (y 2571–3512) centred in the window → top y 2591.5 → 5183 at 2×.
-      stops: [3452, 5183],
-      alt: "The Cantabile choir page from the Domus Vox website design",
+      image: "/work/domus-vox/kennari-1-v2.jpg",
+      imageSize: [2880, 1800],
+      frames: [
+        "/work/domus-vox/kennari-1-v2.jpg",
+        "/work/domus-vox/kennari-2-v2.jpg",
+      ],
+      alt: "The teacher slider on the Syngjandi forskóli page of the Domus Vox website",
       color: "#000A1F",
     },
     // Second square: the front-facing phone render (recoloured to the square's beige) with the mobile
@@ -247,7 +273,14 @@ export const projects: Project[] = [
         {
           ...swedePhoneRender,
           mock: "/work/domus-vox/phone-render-faf9f7.jpg",
-          still: "/work/domus-vox/phone-frettir.jpg",
+          still: "/work/domus-vox/phone-korar.jpg",
+          // The six choir cards from the same capture (2032 × 468 pt row, at 2×), swiped to the 2nd and 3rd card.
+          swipe: {
+            image: "/work/domus-vox/phone-korar-cards.jpg",
+            imageSize: [2032, 468],
+            rect: [0, 347, 393, 468],
+            stops: [336, 672],
+          },
         },
       ],
     },

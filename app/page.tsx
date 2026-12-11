@@ -5,38 +5,59 @@ import { ProjectCard } from "./components/ProjectCard";
 export default function Home() {
   return (
     <>
-      {/* Portrait on the narrow (left) column, greeting on the wide one, just above the line. */}
-      <div className="grid gap-3 pt-14 sm:pt-24 pb-8 sm:grid-cols-[35fr_65fr] sm:gap-5 sm:pt-40">
-        <div className="reveal relative aspect-[4/5] w-[45%] overflow-hidden rounded-[5px] sm:w-1/2">
-          <Image
-            src="/portrait.jpg"
-            alt={`Portrait of ${site.name}`}
-            fill
-            priority
-            sizes="(min-width: 640px) 18vw, 45vw"
-            className="object-cover"
-          />
-        </div>
-        {/* Greeting on the wide column (under "Creator/UI/UX/developer"), level with the portrait's bottom.
-            Steps like juliarunolfs.com, about 15% larger: up to 64px on phones (scales with the screen), 80px from 810px wide, 115px from 1200px. */}
-        <h1 className="reveal self-end text-[clamp(40px,13vw,64px)] leading-[1.2] font-semibold tracking-[-0.03em] min-[810px]:text-[80px] min-[1200px]:text-[115px]">
-          Hi! I&rsquo;m Edda.
-        </h1>
-      </div>
+      {/* No visible greeting; the page heading is kept for screen readers. */}
+      <h1 className="sr-only">{site.name}</h1>
 
-      {/* About: label on the narrow column, text on the wide one (same 35/65 columns as the header and project rows). */}
+      {/* Intro: grey label on the narrow column; on the wide one, the text (12px) on the left and the portrait on the right. */}
       <section
         id="about"
-        aria-label="About"
-        className="grid scroll-mt-20 gap-6 border-t border-solid border-foreground/15 pt-12 pb-16 sm:grid-cols-[35fr_65fr] sm:gap-5 sm:pt-20 sm:pb-40"
+        aria-label="Intro"
+        className="grid scroll-mt-20 gap-6 pt-14 pb-16 sm:grid-cols-[35fr_65fr] sm:gap-5 sm:pt-[255px] sm:pb-32"
       >
         <div className="reveal">
-          <h2 className="text-[12px] font-medium">About</h2>
+          <h2 className="text-[12px] leading-[16px] text-muted">Intro</h2>
         </div>
-        <div className="reveal">
-          <p className="max-w-[44rem] text-[22px] leading-[1.3] sm:text-[28px] sm:leading-[1.28]">
+        <div className="reveal grid gap-8 sm:grid-cols-2 sm:gap-5">
+          <p className="max-w-[34rem] text-[12px] leading-[16px]">
             {site.about}
           </p>
+          <div className="relative aspect-[4/5] w-[60%] overflow-hidden rounded-[5px] sm:w-full sm:max-w-[300px] sm:justify-self-end">
+            <Image
+              src="/portrait.jpg"
+              alt={`Portrait of ${site.name}`}
+              fill
+              priority
+              sizes="(min-width: 640px) 30vw, 60vw"
+              className="object-cover"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Services: grey label on the narrow column; two lists on the wide one, lined up with the Intro text and portrait columns. */}
+      <section
+        aria-label="Services"
+        className="grid gap-6 pb-16 sm:grid-cols-[35fr_65fr] sm:gap-5 sm:pb-40"
+      >
+        <div className="reveal">
+          <h2 className="text-[12px] leading-[16px] text-muted">Services</h2>
+        </div>
+        <div className="reveal grid sm:grid-cols-2 sm:gap-x-5">
+          {[
+            site.services.slice(0, Math.ceil(site.services.length / 2)),
+            site.services.slice(Math.ceil(site.services.length / 2)),
+          ].map((col) => (
+            <ul key={col[0]}>
+              {col.map((s) => (
+                <li
+                  key={s}
+                  className="border-t border-solid border-foreground/15 py-3 text-[12px] leading-[16px]"
+                >
+                  {s}
+                </li>
+              ))}
+            </ul>
+          ))}
         </div>
       </section>
 
@@ -46,7 +67,10 @@ export default function Home() {
         className="scroll-mt-20"
       >
         <div className="border-t border-solid border-foreground/15 pt-8 pb-6 sm:pt-12 sm:pb-8">
-          <h2 id="work-heading" className="text-[12px] font-medium">
+          <h2
+            id="work-heading"
+            className="text-[12px] leading-[16px] text-muted"
+          >
             Selected work
           </h2>
         </div>
