@@ -589,21 +589,19 @@ export const projects: Project[] = [
     // 391:14674). The slanted-carousel page (node 390:11041) is home-carousel-still.jpg; with
     // heroLive: "lifetime-carousel" it plays the animated carousel.
     heroScreen: {
-      // iPad lying at an angle on black, from Figma (Website '25 v2.0, node 10007:15466), 2992×1995.
-      // Screen edges: lines fitted to the outline of the lit screen; corners are where they cross.
-      // Earlier hero: laptop.jpg (laptop by headphones, corners [515.3, 267.2], [1850, 113.7],
-      // [2024.4, 1139.8], [696.5, 1376.2] at 1440 × 931, still home-single-still-931-v2.jpg).
-      mock: "/work/mylifetime/ipad-black.jpg",
-      mockSize: [2992, 1995],
+      // Front-facing iPad on black, drawn flat (3000×2000): aluminium rim, black bezel, screen exactly
+      // x 500–2500, y 250–1750 with 60px corners. The angled iPad (ipad-black.jpg, node 10007:15466) is kept.
+      mock: "/work/mylifetime/ipad-front-black.jpg",
+      mockSize: [3000, 2000],
       corners: [
-        [184.8, 800.8],
-        [1878.3, 118.5],
-        [2814.4, 1003.3],
-        [1067.3, 1824.6],
+        [500, 250],
+        [2500, 250],
+        [2500, 1750],
+        [500, 1750],
       ],
-      // iPad Pro 13" landscape; rounded screen corners (18pt) mapped through the perspective.
+      // iPad Pro 13" landscape.
       screenSize: [1376, 1032],
-      mask: "/work/mylifetime/ipad-black-screen.mask.png",
+      mask: "/work/mylifetime/ipad-front-black-screen-2.mask.png",
       shade: false,
       // The Lifetime home page (Hero Carousel Preview, 1440×5800 at 2×) scrolling slowly down to the
       // "He Couldn't Let Go" promo (top at 7608 in the image), back up, and only a short pause at the top.
