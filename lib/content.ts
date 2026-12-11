@@ -222,12 +222,11 @@ export const projects: Project[] = [
     url: "https://domusvox.vercel.app/",
     summary: "Website for a singing school.",
     tags: ["Web design", "Development", "Branding"],
-    // PLACEHOLDER — replace with your own intro and overview.
     intro:
-      "Placeholder intro: one or two sentences on what Domus Vox is and what the new website does for it.",
+      "Domus Vox is a singing school in Reykjavík with six choirs and solo singing lessons. I designed and built its new website, where every choir has its own page and it is easy to find where you belong.",
     body: [
-      "Placeholder overview: what the school needed, how you approached the design and build, and what shipped.",
-      "A second paragraph can cover details worth showing, e.g. how people find a course, apply, or get in touch.",
+      "Large black-and-white photographs, a refined serif and plenty of space give it the quiet feel of a concert programme, while dark blue, burgundy and warm beige carry the brand through every page.",
+      "Behind that calm surface it is built to be practical. Every choir has its own page with its age group and teachers, the choirs can be swiped through on the front page, and news, events and applications are never more than a click away. I designed it in Figma and built it myself, so the details made it all the way from the design to the live site.",
     ],
     tone: ["#d9d3c7", "#b9ae9a"],
     // Home card: the palette (narrow) + the live laptop mock from heroScreen below (wide).
